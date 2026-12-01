@@ -175,7 +175,7 @@ canvas#fx{position:fixed;inset:0;z-index:30;pointer-events:none}
     <label>Player 4<input id="n3" value="" placeholder="Name"></label>
   </div>
   <button class="big" id="startBtn">Lights · Camera · Play</button>
-  <div class="hint">A–D pick · Enter = final answer / reveal / next · 1 = 50:50 · 2 = Ask the Audience · 3 = Phone a Friend · M = sound</div>
+  <div class="hint">A–D pick · Enter = final answer / reveal / next · 1 = 50:50 · 2 = Ask the Audience · 3 = Phone a Friend · M = sound · R = start over</div>
 </section>
 
 <!-- ROUND INTRO -->
@@ -252,7 +252,17 @@ canvas#fx{position:fixed;inset:0;z-index:30;pointer-events:none}
   <div class="hostrow"><button class="hb" id="again">Play Again</button></div>
 </div></div>
 
-<div class="corner"><button id="mute" title="Sound (M)">♪</button><button id="fsBtn" title="Full screen">⛶</button></div>
+<div class="ov" id="ovRestart"><div class="card">
+  <h2>Start Over?</h2>
+  <p id="rsWho">Choose what to reset.</p>
+  <div class="hostrow" style="flex-direction:column;align-items:center">
+    <button class="hb go" id="rsRound">Restart This Player’s Round</button>
+    <button class="hb" id="rsSkip">Skip to Next Player</button>
+    <button class="hb" id="rsAll">New Game — Back to Title Screen</button>
+    <button class="hb" id="rsCancel">Cancel — Keep Playing</button>
+  </div>
+</div></div>
+<div class="corner"><button id="restart" title="Restart (R)">↺</button><button id="mute" title="Sound (M)">♪</button><button id="fsBtn" title="Full screen">⛶</button></div>
 <canvas id="fx"></canvas>
 
 <script>
@@ -415,7 +425,8 @@ document.addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT'){if(e.key==='Enter'&&$('#title').classList.contains('on'))$('#startBtn').click();return}
   const k=e.key.toLowerCase();
   if(k==='m'){$('#mute').click();return}
-  if(k==='escape'){['ovPoll','ovPhone'].forEach(o=>ov(o,false));return}
+  if(k==='r'&&!$('#ovRestart').classList.contains('on')){$('#restart').click();return}
+  if(k==='escape'){['ovPoll','ovPhone','ovRestart'].forEach(o=>ov(o,false));return}
   if($('#ovEnd').classList.contains('on')){if(k==='enter')$('#eNext').click();return}
   if($('#intro').classList.contains('on')&&(k==='enter'||k===' ')){e.preventDefault();$('#goBtn').click();return}
   if(!$('#play').classList.contains('on')||document.querySelector('.ov.on'))return;
@@ -423,6 +434,14 @@ document.addEventListener('keydown',e=>{
   if(k==='enter'){e.preventDefault();if(phase==='pick')lock();else if(phase==='locked')reveal();else if(phase==='revealed')next()}
   if(k==='1')$('#l50').click();if(k==='2')$('#lpoll').click();if(k==='3')$('#lphone').click();
 });
+function closeAll(){stopDrone();clearInterval(timer);timer=null;$$('.ov').forEach(o=>o.classList.remove('on'))}
+$('#restart').onclick=()=>{const inGame=$('#play').classList.contains('on')||$('#intro').classList.contains('on')||$('#ovEnd').classList.contains('on');
+  $('#rsRound').style.display=inGame?'':'none';$('#rsSkip').style.display=inGame?'':'none';
+  $('#rsWho').textContent=inGame?('Now playing: '+names[P]+' — '+RN[P].toLowerCase()+'.'):'Go back to the title screen and start fresh?';ov('ovRestart',true)};
+$('#rsCancel').onclick=()=>ov('ovRestart',false);
+$('#rsRound').onclick=()=>{closeAll();scores[P]=null;$('#goBtn').click()};
+$('#rsSkip').onclick=()=>{closeAll();if(scores[P]==null)scores[P]=0;if(P<3){P++;intro()}else final()};
+$('#rsAll').onclick=()=>{closeAll();scores=[null,null,null,null];P=0;show('title')};
 $('#mute').onclick=()=>{muted=!muted;$('#mute').textContent=muted?'✕':'♪';if(muted)stopDrone()};
 $('#fsBtn').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
 
