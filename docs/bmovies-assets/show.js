@@ -6,7 +6,7 @@
     ["theater", "act", "screen", "placard", "artwork", "kicker", "headline", "deck",
       "extra", "video", "transcript", "action", "prev", "next", "replay", "words",
       "showtime", "fullscreen", "time", "cue-time", "progress-fill", "media-tools",
-      "media-status", "archive", "alternate", "open-youtube", "program", "show", "prologue", "opening", "first-film", "gate-status", "gate-title", "backup", "enter", "films", "film-shelf"].map((id) => [id, byId(id)])
+      "media-status", "archive", "alternate", "open-youtube", "program", "show", "prologue", "opening", "first-film", "gate-status", "gate-title", "play-opening", "backup", "enter", "films", "film-shelf"].map((id) => [id, byId(id)])
   );
   const program = B_MOVIES;
   const assetRoot = new URL("bmovies-assets/", window.location.href);
@@ -117,11 +117,15 @@
   let gateTimer = 0;
   let gateOpen = true;
   let backupActive = false;
+  let gatePlayRequested = false;
   const firstFilmUrl = el["first-film"].getAttribute("src");
 
   function attachGate() {
     if (!gateOpen || backupActive || gatePlayer || !window.YT?.Player) return;
     gatePlayer = new window.YT.Player(el["first-film"], {events:{
+      onReady({target}) {
+        if (gateOpen && !backupActive && gatePlayRequested) target.playVideo();
+      },
       onStateChange({data}) {
         if (!gateOpen || backupActive) return;
         if (data === 0) enterProgram();
@@ -164,6 +168,8 @@
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     gateOpen = true;
     backupActive = false;
+    gatePlayRequested = false;
+    el["play-opening"].hidden = false;
     phase = "gate";
     index = 0;
     el.show.hidden = true;
@@ -186,9 +192,23 @@
     attachGate();
   }
 
+  el["play-opening"].addEventListener("click", () => {
+    gatePlayRequested = true;
+    el["play-opening"].hidden = true;
+    el["gate-status"].textContent = "Starting the WPIX montage…";
+    if (gatePlayer?.playVideo) gatePlayer.playVideo();
+    else if (!window.YT?.Player) {
+      // The embedded player can run even when its separate control API is blocked.
+      const url = new URL(firstFilmUrl);
+      url.searchParams.set("autoplay", "1");
+      el["first-film"].src = url.href;
+    }
+    gateTimer = setTimeout(gateStalled, 8500);
+  });
   el.enter.addEventListener("click", enterProgram);
   el.backup.addEventListener("click", () => {
     backupActive = true;
+    el["play-opening"].hidden = true;
     clearTimeout(gateTimer);
     if (gatePlayer) { gatePlayer.destroy(); gatePlayer = null; }
     el.prologue.querySelector("iframe")?.remove();

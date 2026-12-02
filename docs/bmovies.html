@@ -7,9 +7,9 @@
   <meta name="description" content="An illustrated 45-minute double feature about B movies, Hollywood flops, and the Golden Raspberry Awards.">
   <title>B Movies &amp; Box-Office Bombs</title>
   <link rel="preconnect" href="https://www.youtube.com">
-  <link rel="stylesheet" href="bmovies-assets/show.css?rev=matinee2">
-  <script defer src="bmovies-assets/program.js?rev=matinee2"></script>
-  <script defer src="bmovies-assets/show.js?rev=matinee2"></script>
+  <link rel="stylesheet" href="bmovies-assets/show.css?rev=matinee3">
+  <script defer src="bmovies-assets/program.js?rev=matinee3"></script>
+  <script defer src="bmovies-assets/show.js?rev=matinee3"></script>
 </head>
 <body>
   <section id="prologue" aria-label="Opening montage">
@@ -17,6 +17,10 @@
       <iframe id="first-film" title="WPIX Chiller Theatre opening montage recreation" width="960" height="540"
         src="https://www.youtube.com/embed/9bcIGSaPnqc?enablejsapi=1&amp;playsinline=1&amp;rel=0&amp;origin=https%3A%2F%2Fajpigliacelli-max.github.io"
         referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+      <button id="play-opening" type="button" aria-label="Play the Chiller Theatre opening montage">
+        <img src="bmovies-assets/stills/curtain.jpg?v=3" alt="" fetchpriority="high">
+        <span><b aria-hidden="true">▶</b> Play opening montage</span>
+      </button>
       <video hidden id="opening" class="opening" playsinline controls preload="none" poster="bmovies-assets/opening-frame.jpg" aria-label="Custom archival monster montage" src="bmovies-assets/opening-monster-montage.mp4"></video>
     </div>
     <div class="gate-foot">
