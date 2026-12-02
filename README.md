@@ -71,3 +71,9 @@ original uploads.
 - `womenwhoroast-art/` — illustrations for Women Who Roast
 - `Showstoppers-Presenter-Guide.pdf` — printable guide book for Showstoppers!
 - `That-Scene-Presenter-Guide.pdf` — printable guide book for That Scene!
+
+### B Movies & Box-Office Bombs — film history matinee
+https://ajpigliacelli-max.github.io/showstoppers/bmovies.html
+
+A 45-minute click-through double feature with prerecorded history, in-page archival
+clips, illustrated reveals, a Golden Raspberry Awards segment, and an audience vote.

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="description" content="An illustrated 45-minute double feature about B movies, Hollywood flops, and the Golden Raspberry Awards.">
+  <title>B Movies &amp; Box-Office Bombs</title>
+  <link rel="preload" href="bmovies-assets/art/marquee.webp" as="image">
+  <link rel="stylesheet" href="bmovies-assets/show.css">
+  <script defer src="bmovies-assets/program.js"></script>
+  <script defer src="bmovies-assets/show.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <p>The Bristal at Sayville <span>✦</span> Movie Matinee</p>
+    <div class="masthead-rule" aria-hidden="true"></div>
+  </header>
+  <main class="layout">
+    <section id="theater" class="theater" aria-label="Movie theater">
+      <header class="reel">
+        <span class="reel-mark" aria-hidden="true">✦</span>
+        <span id="act">Coming Attractions</span>
+        <button id="showtime" type="button" aria-pressed="false">Showtime</button>
+      </header>
+      <div id="screen" class="screen" data-art="marquee">
+        <div class="art" aria-hidden="true"></div>
+        <div class="shutter" aria-hidden="true"></div>
+        <div id="video" class="video" hidden></div>
+        <div id="placard" class="placard" aria-live="polite">
+          <div id="artwork"></div>
+          <div class="placard-copy">
+            <p id="kicker" class="kicker">Saturday matinee</p>
+            <h1 id="headline">B Movies <span>&amp; Box-Office Bombs</span></h1>
+            <p id="deck" class="deck">Flying saucers, big stars, and bad news at the box office.</p>
+            <div id="extra"></div>
+          </div>
+        </div>
+        <div id="transcript" class="transcript" hidden></div>
+      </div>
+      <div class="controls">
+        <button id="prev" type="button" title="Previous cue (left arrow)">‹ Back</button>
+        <button id="action" type="button" class="primary">▶ Raise the Curtain</button>
+        <button id="next" type="button" title="Next cue (right arrow)">Skip ›</button>
+        <div class="tools">
+          <button id="replay" type="button" class="quiet" title="Replay this cue" disabled>Replay</button>
+          <button id="words" type="button" class="quiet" aria-pressed="false" hidden>Transcript</button>
+          <button id="fullscreen" type="button" class="quiet" title="Full screen (F)">⛶ Full screen</button>
+        </div>
+      </div>
+      <div class="progress" aria-label="Program time">
+        <div class="progress-track"><span id="progress-fill"></span></div>
+        <div class="progress-labels"><span id="time">0:00 elapsed</span><span id="cue-time">Scheduled · 0:00 / 45:00</span></div>
+      </div>
+      <div id="media-tools" class="media-tools" hidden>
+        <span id="media-status" aria-live="polite"></span>
+        <button id="alternate" type="button" class="quiet" hidden>Try alternate</button>
+        <a id="open-youtube" target="_blank" rel="noopener">Open on YouTube ↗</a>
+      </div>
+    </section>
+    <aside class="bill" aria-label="Running order">
+      <div class="bill-head">
+        <h2>Tonight’s Program</h2>
+        <p>45 minutes including clips, votes, and reveals</p>
+      </div>
+      <nav id="program" aria-label="Jump to a cue"></nav>
+    </aside>
+    <details class="credits">
+      <summary>Film and history sources</summary>
+      <ul>
+        <li><a href="https://www.grindhousedatabase.com/index.php/Chiller_Theatre">WPIX Chiller Theatre history and opening</a></li>
+        <li><a href="https://www.tcm.com/articles/021805/spotlight-b-movies">TCM history of B pictures</a></li>
+        <li><a href="https://www.tcm.com/articles/363103/behind-the-camera-cat-people">TCM on the making of Cat People</a></li>
+        <li><a href="https://www.criterion.com/current/posts/2328">Criterion on the original Blob</a></li>
+        <li><a href="https://www.sonypictures.com/movies/thetingler">Sony Pictures on The Tingler</a></li>
+        <li><a href="https://www.upi.com/Archives/1981/06/17/Transamerica-Corp-admits-it-could-lose-as-much-as/9540361598400/">UPI on Heaven’s Gate and Cleopatra</a></li>
+        <li><a href="https://www.the-numbers.com/movie/Cleopatra-%281963%29">Cleopatra budget and box-office estimates</a></li>
+        <li><a href="https://www.latimes.com/archives/la-xpm-1987-05-10-ca-6263-story.html">Los Angeles Times on the songs of Ishtar</a></li>
+        <li><a href="https://www.razzies.com/razztory/">Golden Raspberry Awards history</a></li>
+        <li><a href="https://www.oscars.org/oscars/ceremonies/2010/K">Academy Awards results for 2010</a></li>
+      </ul>
+      <p>Original illustrations created in OpenArt. Archival clips play from their source channels.</p>
+    </details>
+  </main>
+  <noscript><p>This program requires JavaScript to play the clips and reveal answers.</p></noscript>
+</body>
+</html>
