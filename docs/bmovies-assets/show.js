@@ -6,7 +6,7 @@
     ["theater", "act", "screen", "placard", "artwork", "kicker", "headline", "deck",
       "extra", "video", "transcript", "action", "prev", "next", "replay", "words",
       "showtime", "fullscreen", "time", "cue-time", "progress-fill", "media-tools",
-      "media-status", "alternate", "open-youtube", "program"].map((id) => [id, byId(id)])
+      "media-status", "archive", "alternate", "open-youtube", "program", "show", "prologue", "opening", "first-film", "gate-status", "gate-title", "backup", "enter", "films", "film-shelf"].map((id) => [id, byId(id)])
   );
   const program = B_MOVIES;
   const assetRoot = new URL("bmovies-assets/", window.location.href);
@@ -107,13 +107,109 @@
       player.destroy();
       player = null;
     }
+    el.video.querySelector("video")?.pause();
     el.video.replaceChildren();
     el.video.hidden = true;
     el["media-tools"].hidden = true;
   }
 
+  let gatePlayer = null;
+  let gateTimer = 0;
+  let gateOpen = true;
+  let backupActive = false;
+  const firstFilmUrl = el["first-film"].getAttribute("src");
+
+  function attachGate() {
+    if (!gateOpen || backupActive || gatePlayer || !window.YT?.Player) return;
+    gatePlayer = new window.YT.Player(el["first-film"], {events:{
+      onStateChange({data}) {
+        if (!gateOpen || backupActive) return;
+        if (data === 0) enterProgram();
+        if (data === 1) { startClock(); el["gate-status"].textContent = "Opening reel · WPIX, New York"; }
+        clearTimeout(gateTimer);
+        if (data === 3) gateTimer = setTimeout(gateStalled, 6500);
+      },
+      onError: gateStalled
+    }});
+  }
+
+  function gateStalled() {
+    if (gateOpen && !backupActive) el["gate-status"].textContent = "If the film won’t play, select Play backup montage.";
+  }
+
+  function exitGate() {
+    gateOpen = false;
+    clearTimeout(gateTimer);
+    el.opening.pause();
+    // Removing the source also stops sound when the third-party API is unavailable.
+    if (gatePlayer) { gatePlayer.destroy(); gatePlayer = null; }
+    const frame = el.prologue.querySelector("iframe");
+    if (frame) frame.remove();
+    el.prologue.hidden = true;
+    el.show.hidden = false;
+  }
+
+  function enterProgram() {
+    if (!gateOpen) return;
+    exitGate();
+    startClock();
+    go(1);
+    window.scrollTo(0,0);
+    el.action.focus({preventScroll:true});
+  }
+
+  function showGate() {
+    closeReader();
+    closeVideo();
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    gateOpen = true;
+    backupActive = false;
+    phase = "gate";
+    index = 0;
+    el.show.hidden = true;
+    el.prologue.hidden = false;
+    el.opening.hidden = true;
+    el.opening.pause();
+    el.backup.hidden = false;
+    el["gate-title"].textContent = "Chiller Theatre";
+    el["gate-status"].textContent = "Press Play in the film to begin.";
+    if (!el.prologue.querySelector("iframe")) {
+      const frame = el["first-film"].cloneNode(false);
+      frame.id = "first-film";
+      frame.src = firstFilmUrl;
+      frame.hidden = false;
+      el.opening.before(frame);
+      el["first-film"] = frame;
+    }
+    window.scrollTo(0,0);
+    loadPlayerApi();
+    attachGate();
+  }
+
+  el.enter.addEventListener("click", enterProgram);
+  el.backup.addEventListener("click", () => {
+    backupActive = true;
+    clearTimeout(gateTimer);
+    if (gatePlayer) { gatePlayer.destroy(); gatePlayer = null; }
+    el.prologue.querySelector("iframe")?.remove();
+    el.backup.hidden = true;
+    el.opening.hidden = false;
+    el["gate-title"].textContent = "Monster Matinee";
+    el["gate-status"].textContent = "The archival backup reel";
+    el.opening.currentTime = 0;
+    el.opening.play().catch(() => { el["gate-status"].textContent = "Press Play in the film to begin."; });
+  });
+  el.opening.addEventListener("playing", startClock);
+  el.opening.addEventListener("ended", enterProgram);
+  el.opening.addEventListener("error", () => {
+    if (!gateOpen || !backupActive) return;
+    el["gate-status"].textContent = "The backup could not load. Enter program to continue to the first history chapter.";
+  });
+
   function go(to, scroll = false) {
     if (to < 0 || to >= program.length) return;
+    if (to === 0) { showGate(); return; }
+    if (gateOpen) exitGate();
     closeReader();
     closeVideo();
     phase = "ready";
@@ -165,12 +261,6 @@
   function drawReady() {
     const cue = current();
     const mode = cue.kind === "quiz" || cue.kind === "ballot" ? cue.kind : "standard";
-    if (cue.id === "curtain") {
-      paint({art:cue.art, kicker:"Saturday matinee", title:"B Movies", deck:"Flying saucers, big stars, and bad news at the box office.", mode:"cover"});
-      el.headline.append(fields("span", "", "& Box-Office Bombs"));
-      setAction("▶ Raise the Curtain");
-      return;
-    }
     paint({
       art:cue.art, kicker:cue.kicker, title:cue.title, deck:cue.deck, mode,
       effect:cue.id === "first-razzie" ? "sealed" : ""
@@ -183,6 +273,12 @@
       end:"Back to the Marquee"
     };
     setAction(actions[cue.kind], cue.kind === "ballot");
+    if (cue.kind === "clip") {
+      const play = fields("button", "clip-play", "▶ Play film");
+      play.type = "button";
+      play.addEventListener("click", () => playClip());
+      el.extra.append(play);
+    }
     if (cue.options) choices(cue);
   }
 
@@ -233,7 +329,7 @@
           if (version !== mediaVersion) return;
           if (data === 0) afterClip();
           if (data === 1) {
-            clearTimeout(playbackNotice);
+            if (target.getCurrentTime() > (clip.start || 0) + .25) clearTimeout(playbackNotice);
             el["media-status"].textContent = clip.label;
             if (clip.end) {
               clearInterval(playbackMonitor);
@@ -263,6 +359,7 @@
     if (apiStarted || window.YT?.Player) return;
     apiStarted = true;
     window.onYouTubeIframeAPIReady = () => {
+      attachGate();
       const iframe = el.video.querySelector("iframe");
       if (iframe) attachPlayer(iframe, mediaVersion, current().clips[alternate]);
     };
@@ -300,6 +397,7 @@
     el.video.append(iframe);
     el["media-tools"].hidden = false;
     el["media-status"].textContent = clip.label;
+    el.archive.hidden = !cue.archive;
     el.alternate.hidden = cue.clips.length < 2;
     el["open-youtube"].href = watchUrl(clip);
     el.replay.disabled = false;
@@ -308,8 +406,38 @@
     loadPlayerApi();
     attachPlayer(iframe, version, clip);
     playbackNotice = setTimeout(() => {
-      if (version === mediaVersion) el["media-status"].textContent = "If playback hasn’t started, press Play in the video or open it on YouTube.";
-    }, 12000);
+      if (version !== mediaVersion || (player?.getCurrentTime?.() || 0) > (clip.start || 0) + .25) return;
+      el["media-status"].textContent = "If the clip is still waiting, press Play in the player or open it on YouTube.";
+    }, 8500);
+  }
+
+  function playArchive() {
+    const cue = current();
+    if (!cue.archive) return;
+    closeVideo();
+    const version = mediaVersion;
+    const video = fields("video", "archive-player");
+    video.src = new URL(`archives/${cue.id}.mp4`, assetRoot);
+    video.setAttribute("aria-label", cue.archive);
+    video.controls = true;
+    video.playsInline = true;
+    el.video.hidden = false;
+    el.placard.hidden = true;
+    el.video.append(video);
+    el["media-tools"].hidden = false;
+    el.archive.hidden = true;
+    el["media-status"].textContent = cue.archive;
+    el.alternate.hidden = true;
+    el["open-youtube"].href = watchUrl(cue.clips[0]);
+    phase = "clip";
+    setAction("Finish Clip ›");
+    video.addEventListener("ended", () => { if (version === mediaVersion) afterClip(); });
+    video.addEventListener("error", () => {
+      if (version === mediaVersion) el["media-status"].textContent = "The archival copy could not load. Open on YouTube or finish the clip to continue.";
+    });
+    video.play().catch(() => {
+      if (version === mediaVersion) el["media-status"].textContent = "Press Play in the archival trailer.";
+    });
   }
 
   function playBeat(beatNo) {
@@ -321,7 +449,7 @@
     paint({art:beat.art || cue.art, kicker:beat.stat, title:beat.title, deck:beat.card, mode:"beat", still:beat.still});
     el.transcript.textContent = beat.speech;
     el.transcript.hidden = !showTranscript;
-    const audio = new Audio(new URL(`audio/${cue.id}-${beatNo + 1}.mp3`, assetRoot).href);
+    const audio = new Audio(new URL(`audio/${cue.id}-${beatNo + 1}.mp3?v=velvet2`, assetRoot).href);
     reader = audio;
     el.replay.disabled = false;
     audio.onended = () => {
@@ -405,6 +533,38 @@
     }
   }
 
+  function selectFilm(number) {
+    go(number, true);
+    if (number > 0) playClip();
+  }
+
+  function createFilmShelf() {
+    program.forEach((cue, number) => {
+      if (!cue.clips) return;
+      const name = cue.id === "curtain" ? "Chiller Theatre · Opening montage"
+        : cue.act === "Encore" || ["sandra", "oscar"].includes(cue.id) ? cue.clips[0].label.split(",")[0] : cue.kicker;
+      el.films.add(new Option(name, number));
+      const tile = fields("button", "film-tile");
+      tile.type = "button";
+      const picture = fields("img");
+      picture.alt = "";
+      picture.loading = "lazy";
+      picture.src = new URL(`stills/${cue.id}.jpg`, assetRoot).href;
+      picture.onerror = () => {
+        picture.onerror = null;
+        picture.src = new URL(`art/${cue.art}.webp`, assetRoot).href;
+      };
+      tile.append(picture, fields("span", "", name));
+      tile.addEventListener("click", () => selectFilm(number));
+      el["film-shelf"].append(tile);
+    });
+  }
+  el.films.addEventListener("change", () => {
+    if (!el.films.value) return;
+    selectFilm(Number(el.films.value));
+    el.films.value = "";
+  });
+
   function showtime() {
     showtimeStarted = !showtimeStarted;
     document.documentElement.classList.toggle("showtime", showtimeStarted);
@@ -434,6 +594,7 @@
     el.words.setAttribute("aria-pressed", String(showTranscript));
     if (phase === "lesson" || phase === "after") el.transcript.hidden = !showTranscript;
   });
+  el.archive.addEventListener("click", playArchive);
   el.alternate.addEventListener("click", () => playClip((alternate + 1) % current().clips.length));
   el.showtime.addEventListener("click", showtime);
   el.fullscreen.addEventListener("click", fullScreen);
@@ -441,6 +602,7 @@
     el.fullscreen.textContent = document.fullscreenElement ? "Exit full screen" : "⛶ Full screen";
   });
   document.addEventListener("keydown", (event) => {
+    if (gateOpen) return;
     if (event.altKey || event.metaKey || event.ctrlKey || event.defaultPrevented ||
         event.target.closest("button, a, summary, input, textarea, select")) return;
     if (event.key === "ArrowRight") go(index + 1);
@@ -452,7 +614,8 @@
   });
 
   createProgram();
-  go(0);
+  createFilmShelf();
+  showGate();
   setInterval(setProgress, 1000);
   window.addEventListener("load", () => {
     for (const name of new Set(program.flatMap((cue) => [cue.art, cue.revealArt, ...(cue.beats || []).map((beat) => beat.art)].filter(Boolean)))) {

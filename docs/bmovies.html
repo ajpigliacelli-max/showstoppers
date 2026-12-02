@@ -6,28 +6,45 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="description" content="An illustrated 45-minute double feature about B movies, Hollywood flops, and the Golden Raspberry Awards.">
   <title>B Movies &amp; Box-Office Bombs</title>
-  <link rel="preload" href="bmovies-assets/art/marquee.webp" as="image">
-  <link rel="stylesheet" href="bmovies-assets/show.css">
-  <script defer src="bmovies-assets/program.js"></script>
-  <script defer src="bmovies-assets/show.js"></script>
+  <link rel="preconnect" href="https://www.youtube.com">
+  <link rel="stylesheet" href="bmovies-assets/show.css?rev=matinee2">
+  <script defer src="bmovies-assets/program.js?rev=matinee2"></script>
+  <script defer src="bmovies-assets/show.js?rev=matinee2"></script>
 </head>
 <body>
+  <section id="prologue" aria-label="Opening montage">
+    <div class="gate-frame">
+      <iframe id="first-film" title="WPIX Chiller Theatre opening montage recreation" width="960" height="540"
+        src="https://www.youtube.com/embed/9bcIGSaPnqc?enablejsapi=1&amp;playsinline=1&amp;rel=0&amp;origin=https%3A%2F%2Fajpigliacelli-max.github.io"
+        referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+      <video hidden id="opening" class="opening" playsinline controls preload="none" poster="bmovies-assets/opening-frame.jpg" aria-label="Custom archival monster montage" src="bmovies-assets/opening-monster-montage.mp4"></video>
+    </div>
+    <div class="gate-foot">
+      <div class="gate-caption"><span>THE OPENING REEL</span><h1 id="gate-title">Chiller Theatre</h1><p id="gate-status" aria-live="polite">Press Play in the film to begin.</p></div>
+      <div class="gate-actions"><a class="source-link" href="https://www.youtube.com/watch?v=9bcIGSaPnqc" target="_blank" rel="noopener">Open on YouTube ↗</a><button id="backup" type="button">Play backup montage</button><button id="enter" type="button">Enter program ›</button></div>
+    </div>
+  </section>
+  <div id="show" hidden>
   <header class="masthead">
-    <p>The Bristal at Sayville <span>✦</span> Movie Matinee</p>
+    <p>The Bristal at Sayville <span>✦</span> B Movies &amp; Box-Office Bombs</p>
     <div class="masthead-rule" aria-hidden="true"></div>
   </header>
   <main class="layout">
     <section id="theater" class="theater" aria-label="Movie theater">
       <header class="reel">
         <span class="reel-mark" aria-hidden="true">✦</span>
-        <span id="act">Coming Attractions</span>
+        <span id="act">Opening Monster Montage</span>
+        <div class="film-menu">
+          <label for="films">Film clips</label>
+          <select id="films" aria-label="Film clips"><option value="">Choose a clip…</option></select>
+        </div>
         <button id="showtime" type="button" aria-pressed="false">Showtime</button>
       </header>
       <div id="screen" class="screen" data-art="marquee">
         <div class="art" aria-hidden="true"></div>
         <div class="shutter" aria-hidden="true"></div>
         <div id="video" class="video" hidden></div>
-        <div id="placard" class="placard" aria-live="polite">
+        <div hidden id="placard" class="placard" aria-live="polite">
           <div id="artwork"></div>
           <div class="placard-copy">
             <p id="kicker" class="kicker">Saturday matinee</p>
@@ -38,9 +55,15 @@
         </div>
         <div id="transcript" class="transcript" hidden></div>
       </div>
+      <div id="media-tools" class="media-tools" hidden>
+        <span id="media-status" aria-live="polite"></span>
+        <button id="archive" type="button" hidden>Play archival trailer</button>
+        <button id="alternate" type="button" class="quiet" hidden>Try alternate</button>
+        <a id="open-youtube" target="_blank" rel="noopener">Open on YouTube ↗</a>
+      </div>
       <div class="controls">
         <button id="prev" type="button" title="Previous cue (left arrow)">‹ Back</button>
-        <button id="action" type="button" class="primary">▶ Raise the Curtain</button>
+        <button id="action" type="button" class="primary">Finish Clip ›</button>
         <button id="next" type="button" title="Next cue (right arrow)">Skip ›</button>
         <div class="tools">
           <button id="replay" type="button" class="quiet" title="Replay this cue" disabled>Replay</button>
@@ -52,11 +75,10 @@
         <div class="progress-track"><span id="progress-fill"></span></div>
         <div class="progress-labels"><span id="time">0:00 elapsed</span><span id="cue-time">Scheduled · 0:00 / 45:00</span></div>
       </div>
-      <div id="media-tools" class="media-tools" hidden>
-        <span id="media-status" aria-live="polite"></span>
-        <button id="alternate" type="button" class="quiet" hidden>Try alternate</button>
-        <a id="open-youtube" target="_blank" rel="noopener">Open on YouTube ↗</a>
-      </div>
+    </section>
+    <section class="film-library" aria-labelledby="film-heading">
+      <div class="shelf-head"><h2 id="film-heading">The screening room</h2><span>Choose a film to play</span></div>
+      <div id="film-shelf" class="film-shelf"></div>
     </section>
     <aside class="bill" aria-label="Running order">
       <div class="bill-head">
@@ -68,10 +90,13 @@
     <details class="credits">
       <summary>Film and history sources</summary>
       <ul>
+        <li><a href="https://www.youtube.com/watch?v=9bcIGSaPnqc">Opening montage · Chelsea Rialto Studios’ recreation of WPIX Chiller Theatre</a></li>
+        <li>Archival backup reel, edited from the original theatrical trailers for <a href="https://commons.wikimedia.org/wiki/File:The_Giant_Claw_(1957)_theatrical_trailer.webm">The Giant Claw</a>, <a href="https://commons.wikimedia.org/wiki/File:Robot_Monster_trailer_(1953).webm">Robot Monster</a>, and <a href="https://commons.wikimedia.org/wiki/File:The_Blob_(1958)_-_Trailer.webm">The Blob</a>.</li>
         <li><a href="https://www.grindhousedatabase.com/index.php/Chiller_Theatre">WPIX Chiller Theatre history and opening</a></li>
         <li><a href="https://www.tcm.com/articles/021805/spotlight-b-movies">TCM history of B pictures</a></li>
         <li><a href="https://www.tcm.com/articles/363103/behind-the-camera-cat-people">TCM on the making of Cat People</a></li>
         <li><a href="https://www.criterion.com/current/posts/2328">Criterion on the original Blob</a></li>
+        <li>Archival trailer excerpts from <a href="https://archive.org/details/The_Tingler_trailer">The Tingler</a> and <a href="https://archive.org/details/attack_of_the_50_ft_woman">Attack of the 50 Foot Woman</a>.</li>
         <li><a href="https://www.sonypictures.com/movies/thetingler">Sony Pictures on The Tingler</a></li>
         <li><a href="https://www.upi.com/Archives/1981/06/17/Transamerica-Corp-admits-it-could-lose-as-much-as/9540361598400/">UPI on Heaven’s Gate and Cleopatra</a></li>
         <li><a href="https://www.the-numbers.com/movie/Cleopatra-%281963%29">Cleopatra budget and box-office estimates</a></li>
@@ -79,9 +104,10 @@
         <li><a href="https://www.razzies.com/razztory/">Golden Raspberry Awards history</a></li>
         <li><a href="https://www.oscars.org/oscars/ceremonies/2010/K">Academy Awards results for 2010</a></li>
       </ul>
-      <p>Original illustrations created in OpenArt. Archival clips play from their source channels.</p>
+      <p>Original illustrations created in OpenArt. The opening reel is a recreation of the WPIX Chiller Theatre opening. The backup is a custom edit of archival footage. Each YouTube player credits the channel that supplied the clip.</p>
     </details>
   </main>
+  </div>
   <noscript><p>This program requires JavaScript to play the clips and reveal answers.</p></noscript>
 </body>
 </html>

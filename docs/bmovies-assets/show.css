@@ -275,3 +275,47 @@ button:focus-visible,a:focus-visible,summary:focus-visible { outline:3px solid #
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after { animation-duration:.001s!important; transition-duration:.001s!important }
 }
+
+.opening { position:absolute; inset:0; z-index:2; width:100%; height:100%; object-fit:contain; background:black }
+.film-menu { margin-left:auto; display:flex; align-items:center; gap:.6em; min-width:0; letter-spacing:.06em }
+.film-menu select { max-width:min(32vw,24em); padding:.42em .55em; border:1px solid #807053; border-radius:5px; background:#202b2a; color:var(--paper); font:700 .85rem Arial,sans-serif }
+.reel button { margin-left:0 }
+.clip-play { margin-top:1.5cqw; color:#22140b; background:var(--gold); border-color:var(--gold); font-size:clamp(1rem,2.05cqw,1.5rem) }
+.clip-play:hover:not(:disabled) { color:#22140b; background:var(--paper) }
+.media-tools { font-size:clamp(.86rem,1vw,1.05rem) }
+@media(max-width:640px) {
+  .reel { flex-wrap:wrap; padding:5px 0; gap:4px 6px }
+  .reel-mark { display:none }
+  #act { font-size:.61rem; flex:1 1 7em }
+  .film-menu { gap:4px; font-size:.62rem }
+  .film-menu select {font-size:.72rem;max-width:29vw}
+}
+
+body:has(#prologue:not([hidden])) { background:#070a0a }
+#prologue { min-height:100svh; width:min(100%, 1740px); margin:auto; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:clamp(6px,1.5vw,20px); gap:10px }
+.gate-frame { position:relative; width:min(100%,calc((100svh - 118px) * 16 / 9)); aspect-ratio:16/9; background:black; border:1px solid #665537; box-shadow:0 0 45px #131913 }
+.gate-frame iframe,.gate-frame video { display:block; width:100%; height:100%; border:0 }
+.gate-foot { width:min(100%,calc((100svh - 118px) * 16 / 9)); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px 14px }
+.gate-caption span { color:var(--gold); font-size:.64rem; letter-spacing:.18em; font-weight:bold }
+.gate-caption h1 { font:400 clamp(1.1rem,2.2vw,1.55rem)/1 var(--display); margin:.15em 0 .1em; color:var(--paper) }
+.gate-caption p { margin:.3em 0 0; font-size:.86rem; color:var(--muted) }
+.gate-actions { display:flex; flex-wrap:wrap; gap:6px }
+.gate-actions button { font-size:.82rem; padding:.6em .85em }
+#enter {color:var(--gold)}
+.film-library { margin-top:26px }
+.shelf-head { display:flex; align-items:baseline; gap:12px; padding-bottom:9px }
+.shelf-head h2 { margin:0; text-transform:uppercase; font:400 clamp(1.4rem,2.1vw,2.2rem)/1 var(--display) }
+.shelf-head span { color:var(--muted); font-size:.88rem }
+.film-shelf { display:flex; gap:10px; overflow:auto; padding:4px 2px 12px; scrollbar-color:#9b794d #182525 }
+.film-tile { flex:none; width:clamp(140px,16vw,224px); display:grid; grid-template-rows:auto 1fr; text-align:left; padding:0; overflow:hidden; background:#15201f; }
+.film-tile img { width:100%; aspect-ratio:16/9; display:block; object-fit:cover }
+.film-tile span { display:block; padding:.52em .65em; font-weight:700; font-size:.9rem; line-height:1.2 }
+.showtime .film-library { display:none }
+@media(max-width:640px) {
+ .gate-frame,.gate-foot {width:100%} #prologue {padding:8px; gap:12px}
+ .shelf-head {flex-wrap:wrap} .gate-foot {align-items:flex-start}
+}
+
+.gate-actions { align-items:center }
+.source-link { color:var(--muted); font-size:.8rem; padding:.35em .4em }
+.archive-player { width:100%; height:100%; object-fit:contain; display:block; background:black }
