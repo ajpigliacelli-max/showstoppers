@@ -469,7 +469,7 @@
     paint({art:beat.art || cue.art, kicker:beat.stat, title:beat.title, deck:beat.card, mode:"beat", still:beat.still});
     el.transcript.textContent = beat.speech;
     el.transcript.hidden = !showTranscript;
-    const audio = new Audio(new URL(`audio/${cue.id}-${beatNo + 1}.mp3?v=velvet2`, assetRoot).href);
+    const audio = new Audio(new URL(`audio/${cue.id}-${beatNo + 1}.mp3?voice=runway-cadence`, assetRoot).href);
     reader = audio;
     el.replay.disabled = false;
     audio.onended = () => {
