@@ -319,7 +319,7 @@ h1.logo{font-family:var(--disp);font-size:clamp(2.1rem,7.6vw,4.5rem);line-height
   <div class="pmarquee" id="pmarquee"></div>
   <div class="pwrap">
     <div class="pframe">
-      <div id="ytmount"></div>
+      <div id="pslot"></div>
       <div class="pidle" id="pidle">
         <div class="big">The house lights are up</div>
         <div class="sub">Pick a category below, then press play on any clip — or queue a few and run them back to back.</div>
@@ -477,32 +477,93 @@ function save(){store.set('added',added);store.set('cur',cur);store.set('target'
  var p='';for(var j=0;j<11;j++)p+='<i style="animation-delay:'+(j*.14)+'s"></i>';
  document.getElementById('pmarquee').innerHTML=p})();
 
-/* =================== YOUTUBE PLAYER =================== */
-var YTREADY=false, PL=null, ytQueue=[], curClip=null;
-window.onYouTubeIframeAPIReady=function(){YTREADY=true;
-  ytQueue.splice(0).forEach(function(f){try{f()}catch(e){}})};
-(function(){var t=document.createElement('script');
-  t.src='https://www.youtube.com/iframe_api';document.head.appendChild(t)})();
+/* =================== PLAYER =================== */
+/* Two ways to play a clip.
+   The YouTube IFrame API gives us auto-advance when a clip ends, but it only
+   calls back from a real web origin — opened off the desktop or inside a
+   sandboxed preview it just hangs. So we give it a few seconds and otherwise
+   drop to a plain embed, which plays almost anywhere; you press Next yourself. */
+var API_OK=null, PL=null, mode=null, curClip=null, readyTimer=null, waitIv=null;
+
+window.onYouTubeIframeAPIReady=function(){ if(API_OK===null) API_OK=true };
+(function(){
+  var t=document.createElement('script');
+  t.src='https://www.youtube.com/iframe_api';
+  t.onerror=function(){ if(API_OK===null) API_OK=false };
+  document.head.appendChild(t);
+  setTimeout(function(){ if(API_OK===null) API_OK=false }, 3500);
+})();
 
 function setStatus(t,tone){var el=document.getElementById('pstatus');
   el.textContent=t||'';el.className='pstatus'+(tone?' '+tone:'')}
 
-function ensurePlayer(cb){
-  if(PL){cb();return}
-  var make=function(){
+function slot(){ return document.getElementById('pslot') }
+function clearSlot(){
+  try{ if(PL&&PL.destroy) PL.destroy() }catch(e){}
+  PL=null; mode=null; slot().innerHTML='';
+}
+
+/* plain embed — no API, no callbacks, no auto-advance */
+function playPlain(clip){
+  clearSlot(); mode='plain';
+  var f=document.createElement('iframe');
+  f.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(clip.i)+
+        '?autoplay=1&rel=0&playsinline=1&modestbranding=1';
+  f.setAttribute('frameborder','0');
+  f.setAttribute('allow','autoplay; encrypted-media; picture-in-picture; fullscreen');
+  f.setAttribute('allowfullscreen','');
+  f.title=clip.t;
+  slot().appendChild(f);
+  setStatus(queue.length>1
+    ? 'Playing. Press Next when this clip finishes — it will not advance on its own here.'
+    : 'Playing.', 'bad');
+}
+
+/* API embed — advances by itself */
+function playApi(clip){
+  if(mode==='api' && PL && PL.loadVideoById){
+    try{ PL.loadVideoById(clip.i); setStatus('Loading…'); return }catch(e){}
+  }
+  clearSlot(); mode='api';
+  var holder=document.createElement('div'); holder.id='ytmount'; slot().appendChild(holder);
+  var settled=false;
+  clearTimeout(readyTimer);
+  readyTimer=setTimeout(function(){
+    if(!settled){ API_OK=false; playPlain(clip) }
+  }, 5000);
+  var done=function(){ settled=true; clearTimeout(readyTimer) };
+  try{
     PL=new YT.Player('ytmount',{
+      videoId:clip.i,
       host:'https://www.youtube-nocookie.com',
-      playerVars:{rel:0,modestbranding:1,iv_load_policy:3,playsinline:1},
+      playerVars:{rel:0,modestbranding:1,iv_load_policy:3,playsinline:1,autoplay:1},
       events:{
-        onReady:function(){cb()},
-        onError:function(){setStatus('That clip would not load here — try Open on YouTube.','bad')},
+        onReady:function(){ done(); try{PL.playVideo()}catch(e){} },
+        onError:function(){ done();
+          /* the API refused this one — a plain embed often still plays it */
+          if(mode==='api'){ playPlain(clip); return }
+          setStatus('That clip will not play embedded — press Open on YouTube, then Next.','bad') },
         onStateChange:function(e){
-          if(e.data===YT.PlayerState.ENDED){ next(true) }
-          if(e.data===YT.PlayerState.PLAYING){ setStatus('') }
+          done();
+          if(e.data===YT.PlayerState.PLAYING) setStatus('');
+          if(e.data===YT.PlayerState.ENDED) next(true);
         }
       }
-    })};
-  if(YTREADY) make(); else ytQueue.push(make);
+    });
+  }catch(e){ API_OK=false; playPlain(clip) }
+}
+
+function mount(clip){
+  if(API_OK===true){ playApi(clip); return }
+  if(API_OK===false){ playPlain(clip); return }
+  var waited=0;
+  clearInterval(waitIv);
+  waitIv=setInterval(function(){
+    waited+=250;
+    if(API_OK===true){ clearInterval(waitIv); playApi(clip) }
+    else if(API_OK===false || waited>=3500){
+      clearInterval(waitIv); if(API_OK===null) API_OK=false; playPlain(clip) }
+  },250);
 }
 
 function play(clip,fromQueue){
@@ -514,7 +575,7 @@ function play(clip,fromQueue){
   document.getElementById('nowsrc').textContent=chName(clip.c);
   document.getElementById('ytBtn').href='https://www.youtube.com/watch?v='+clip.i;
   setStatus('Loading…');
-  ensurePlayer(function(){ try{PL.loadVideoById(clip.i)}catch(e){} });
+  mount(clip);
   renderGrid(); renderQueue();
 }
 function next(auto){
@@ -524,9 +585,12 @@ function next(auto){
 function prev(){ if(qpos>0){ qpos--; play(queue[qpos],true) } }
 
 document.getElementById('playBtn').onclick=function(){
-  if(curClip){ ensurePlayer(function(){try{PL.playVideo()}catch(e){}}) }
+  if(curClip){
+    if(mode==='api' && PL && PL.playVideo){ try{PL.playVideo()}catch(e){} }
+    else play(curClip,true);
+  }
   else if(queue.length){ qpos=0; play(queue[0],true) }
-  else setStatus('Queue a clip first, or press play on any card below.','bad')
+  else setStatus('Queue a clip first, or press Play on any card below.','bad')
 };
 document.getElementById('nextBtn').onclick=function(){next(false)};
 document.getElementById('prevBtn').onclick=prev;
