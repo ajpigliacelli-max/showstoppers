@@ -331,7 +331,9 @@ button:hover, a.action:hover { background: #4a2026; }
 .guide-header { background: #241418; }
 .guide-body .recording-row { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; }
 .guide-body .recording-row button, .guide-body .recording-row a { min-height: 36px; font-size: .85rem; }
-.narration-controls { margin-top: 1.2rem; }
+.narration-controls { margin-top: 1.4rem; max-width: 28rem; }
+.narration-controls audio { width: 100%; display: block; }
+.narration-status { color: var(--cream); margin: .55rem 0 0; }
 @media (max-width: 600px) {
   .scene::after { background: linear-gradient(90deg, #160c11ef 0, #160c119c 100%); }
   .welcome h1 { font-size: clamp(2.7rem, 14vw, 6rem); }
@@ -376,8 +378,8 @@ button:hover, a.action:hover { background: #4a2026; }
   </div>
   <div class="guide-body">
     <div id="guide-intro">
-      <p><strong>45 minutes</strong> · 29 min clips and listening · 8 min live narration · 8 min table play</p>
-      <p>Use the arrow keys or Back and Next to move between cues. F toggles full screen. For games, take a show of hands, select the room’s choice, then reveal. Nobody needs a device.</p>
+      <p><strong>45 minutes</strong> · 31:47 clips and listening · 4:34 narration cues · 8:39 table play</p>
+      <p>Use the arrow keys or Back and Next to move between cues. F toggles full screen. At each narration cue, press Play on the audio player. For games, take a show of hands, select the room’s choice, then reveal. Nobody needs a device.</p>
       <p>Play each clip from the player inside the presentation. The planned stopping point is built into the player. The YouTube source link and a still with the main takeaway are available under each clip. The show needs internet for playback.</p>
       <div id="current-cue" class="guide-cue current-guide" hidden></div>
     </div>
@@ -398,7 +400,7 @@ button:hover, a.action:hover { background: #4a2026; }
     </details>
     <details id="elevenlabs-guide">
       <summary>Narration track list</summary>
-      <p>A.J. can read the five history cues live. The tracks can be added when the recordings are ready.</p>
+      <p>Each of the five recordings plays on its history card. Click Next when it ends.</p>
       <ol id="recording-list"></ol>
     </details>
     <details>
@@ -420,27 +422,27 @@ const acts = [
 
 const scenes = [
   {
-    act: 0, kind: "media", seconds: 135, title: "Tico-Tico no Fubá",
+    act: 0, kind: "media", seconds: 96, title: "Tico-Tico no Fubá",
     artist: "Carmen Miranda", label: "1947 film performance · Copacabana",
     id: "wFOogEdoQwo", art: "nightclub",
-    note: "Opening reel. Cue 0:00 and play through the number, up to 2:15. This is a scene from the 1947 musical comedy, with a Brazilian choro as its centerpiece. The film supplies the look of the evening. The actual New York club gets its own introduction on the next card.",
+    note: "Opening reel. Play the complete number, about 1:36. This is a scene from the 1947 musical comedy, with a Brazilian choro as its centerpiece. The film supplies the look of the evening. The actual New York club gets its own introduction on the next card.",
     backup: "Carmen Miranda gives Hollywood’s Copa a burst of Brazilian choro. The Manhattan club borrowed its name from Rio’s Copacabana Beach."
   },
   {
-    act: 0, kind: "host", seconds: 120, title: "A table on East 60th Street",
+    act: 0, kind: "host", seconds: 61, title: "A table on East 60th Street",
     subtitle: "New York City · 1940", art: "nightclub", audio: "01-east-60th-street.mp3",
     cards: [["THE ROOM", "Tropical décor"], ["THE BILL", "Orchestras and floor shows"], ["THE TABLE", "Dinner with the show"]],
     note: "Introduce the Manhattan supper club, its tropical décor and dinner shows. Set up Order for the Table."
   },
   {
-    act: 0, kind: "quiz", seconds: 90, title: "Order for the Table",
+    act: 0, kind: "quiz", seconds: 129, title: "Order for the Table",
     art: "nightclub", prompt: "Which food was the New York Copa known for?",
     choices: ["Chow mein", "Lobster rolls", "Spaghetti and meatballs"], answer: 0,
     reveal: "The Copa’s kitchen was known for Chinese food, including chow mein.",
-    note: "Read all three choices. Have tables vote with one, two or three fingers, then select the room’s choice and reveal. Ask for one callout. What did people order on a big night out?"
+    note: "Read all three choices. Have tables vote with one, two or three fingers, then select the room’s choice and reveal. Ask what people ordered on a big night out. Take one or two memories of going out for dinner and a show."
   },
   {
-    act: 1, kind: "host", seconds: 105, title: "Follow the rhythm",
+    act: 1, kind: "host", seconds: 66, title: "Follow the rhythm",
     subtitle: "Three cities, three connections", art: "nightclub", audio: "02-havana-to-manhattan.mp3",
     cards: [["RIO DE JANEIRO", "The Copa’s name"], ["HAVANA", "Cuban roots of mambo"], ["NEW YORK", "The Palladium made mambo a craze"]],
     note: "Connect Rio, Havana and New York. Introduce the Palladium and invite the room to listen for Puente’s timbales."
@@ -460,14 +462,14 @@ const scenes = [
     note: "Invite a table to name the sound before you read the choices. Take a vote, reveal, and invite a seated tap-along or ask who remembers seeing the mambo danced. If the recording was skipped, ask which rhythm connects Cuban music to New York’s Palladium."
   },
   {
-    act: 2, kind: "media", seconds: 187, title: "Dean Martin & Jerry Lewis",
+    act: 2, kind: "media", seconds: 229, title: "Dean Martin & Jerry Lewis",
     artist: "The Colgate Comedy Hour", label: "1950s television excerpt",
     id: "kH3PavnXzno", art: "nightclub",
-    note: "Play the first 3:07. The team’s 1948 New York debut and 1956 farewell happened at the Copa. This television excerpt gives the audience a taste of the act.",
+    note: "Play up to 3:49. The team’s 1948 New York debut and 1956 farewell happened at the Copa. This television excerpt gives the audience a taste of the act.",
     backup: "The Copa booked Martin and Lewis for their New York debut in 1948. Their final performance as a team was back at the Copa in 1956."
   },
   {
-    act: 2, kind: "host", seconds: 105, title: "Who ran the room?",
+    act: 2, kind: "host", seconds: 58, title: "Who ran the room?",
     subtitle: "Three names behind the marquee", art: "backroom", audio: "03-who-ran-the-room.mp3",
     cards: [["MONTE PROSER", "Opened the club"], ["JULES PODELL", "Ran the room"], ["FRANK COSTELLO", "Mob-connected partner"]],
     note: "Introduce Proser, Podell and Costello. Set up the 1957 Yankees night and give Sammy Davis Jr. the stage first."
@@ -480,10 +482,10 @@ const scenes = [
     backup: "Sammy Davis Jr. was onstage at the Copa on May 16, 1957. His 1964 return drew record crowds to the club."
   },
   {
-    act: 2, kind: "media", seconds: 200, title: "Mickey Mantle remembers",
+    act: 2, kind: "media", seconds: 229, title: "Mickey Mantle remembers",
     artist: "The 1957 Yankees night", label: "Eyewitness recollection · recorded years later",
     id: "cuGnaUIBQrA", art: "backroom",
-    note: "Cue 0:00 and plan to leave at 3:20. One eyewitness tells a funny courtroom story about a night that started with racist abuse. Accounts differ about who struck the patron. Preview the language and use the still if the clip is a poor fit for the room.",
+    note: "Play the full recollection, about 3:49. One eyewitness tells a funny courtroom story about a night that started with racist abuse. Accounts differ about who struck the patron. Preview the language and use the still if the clip is a poor fit for the room.",
     backup: "Six Yankees came to celebrate Billy Martin’s birthday. Racist heckling of Sammy Davis Jr. preceded a fight. Accounts differ about who threw the punch."
   },
   {
@@ -494,7 +496,7 @@ const scenes = [
     note: "Read the three names, take a vote and reveal. Invite anyone who remembers the Yankees of that era to name a favorite player. Let the night’s disputed details stay open."
   },
   {
-    act: 3, kind: "host", seconds: 90, title: "Josephine Baker’s condition",
+    act: 3, kind: "host", seconds: 53, title: "Josephine Baker’s condition",
     subtitle: "Copa City · Miami Beach · 1951", art: "miami", audio: "04-josephine-bakers-condition.mp3",
     cards: [["NEW YORK", "10 East 60th Street"], ["MIAMI BEACH", "Copa City on Dade Boulevard"]],
     note: "Distinguish Miami Beach’s Copa City from the New York club. Explain Baker’s admission condition, then lead into the New York live recordings."
@@ -507,10 +509,10 @@ const scenes = [
     backup: "Josephine Baker demanded that Copa City admit Black and white guests. She took the Miami Beach stage before an integrated audience in January 1951."
   },
   {
-    act: 3, kind: "media", seconds: 160, title: "Try a Little Tenderness / You Send Me",
+    act: 3, kind: "media", seconds: 295, title: "Try a Little Tenderness / You Send Me",
     artist: "Sam Cooke", label: "Recorded live at the New York Copa · 1964",
     id: "IPPDy0JdU0g", art: "nightclub",
-    note: "Play up to 2:40 from the three-song medley, which also includes “For Sentimental Reasons.” Let the room hear how Cooke shapes the transitions and sings to the tables.",
+    note: "Play the full three-song medley, about 4:55, which also includes “For Sentimental Reasons.” Let the room hear how Cooke shapes the transitions and sings to the tables.",
     backup: "Sam Cooke recorded at the New York Copa in 1964. His set moved among standards, folk songs and his own hits."
   },
   {
@@ -535,7 +537,7 @@ const scenes = [
     backup: "Scorsese’s famous tracking shot follows Henry and Karen down a service staircase, through the kitchen and to a prime table. Notice how many people already know Henry."
   },
   {
-    act: 4, kind: "host", seconds: 60, title: "The Copa gets a second act",
+    act: 4, kind: "host", seconds: 36, title: "The Copa gets a second act",
     subtitle: "Disco and salsa in New York", art: "nightclub", audio: "05-the-copas-second-act.mp3",
     cards: [["1976", "The Copa reopens as a disco"], ["1978", "Barry Manilow’s Copa hit"], ["2011", "Willie Colón opens the Times Square room"]],
     note: "Connect the Goodfellas scene to the club’s changing identity. Introduce the disco era, the Manilow song and later salsa bookings."
@@ -561,9 +563,6 @@ const encore = {
   note: "This optional performance follows the regular 45-minute program.",
   backup: "Willie Colón headlined the Times Square Copacabana’s 2011 reopening. His trombone and his arrangements helped shape New York salsa."
 };
-
-// Add filenames here when the recorded MP3s are published in copacabana-audio/.
-const recordedTracks = new Set();
 
 const references = [
   ["Kristin Baggelaar’s history of the club · Arcadia Publishing", "https://books.google.com/books?id=gP0RDAEACAAJ"],
@@ -664,13 +663,20 @@ function hostScene(scene) {
     cards.append(card);
   }
   copy.append(cards);
-  if (recordedTracks.has(scene.audio)) {
-    const audio = element("audio", "narration-controls");
+  if (scene.audio) {
+    const player = element("div", "narration-controls");
+    const audio = element("audio");
+    const label = element("p", "overline", "Narration · " + time(scene.seconds));
+    const status = element("p", "narration-status", "The narration could not load.");
+    status.hidden = true;
+    status.setAttribute("role", "status");
     audio.controls = true;
     audio.preload = "none";
     audio.src = "copacabana-audio/" + scene.audio;
     audio.setAttribute("aria-label", "Narration for " + scene.title);
-    copy.append(audio);
+    audio.addEventListener("error", () => { status.hidden = false; });
+    player.append(label, audio, status);
+    copy.append(player);
   }
   section.append(copy, element("p", "credit", "Period-inspired illustration"));
   return section;
@@ -855,6 +861,7 @@ function finale() {
   return section;
 }
 function go(target, focus = true) {
+  stage.querySelector("audio")?.pause();
   stopClip();
   index = Math.max(-1, Math.min(target, scenes.length + 1));
   const current = scenes[index];
@@ -907,7 +914,7 @@ function buildGuide() {
   const list = document.querySelector("#guide-scenes");
   for (const [i, scene] of scenes.entries()) {
     const item = element("li");
-    const kind = scene.kind === "media" ? "Clip" : scene.kind === "host" ? "Read aloud" : "Table play";
+    const kind = scene.kind === "media" ? "Clip" : scene.kind === "host" ? "Recorded narration" : "Table play";
     item.append(
       element("strong", "", time(startTimes[i]) + " · " + scene.title),
       document.createTextNode(" · " + kind + " · " + time(scene.seconds)),
