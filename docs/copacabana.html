@@ -1,0 +1,992 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>A Night at the Copacabana | Showstoppers</title>
+<style>
+:root {
+  color-scheme: dark;
+  --floor: #0b1513;
+  --panel: #11201c;
+  --cream: #fff3dd;
+  --soft: #e3d6bd;
+  --gold: #efd198;
+  --line: #6b5b41;
+  --crimson: #752837;
+  --focus: #ffdc87;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: Avenir, "Trebuchet MS", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--floor); color: var(--cream); font-family: var(--sans); }
+button, a.action {
+  font: inherit; color: inherit; border: 1px solid var(--line); background: #182a24;
+  border-radius: 5px; padding: .65rem .95rem; cursor: pointer; text-decoration: none;
+  display: inline-flex; align-items: center; justify-content: center; min-height: 42px;
+}
+button:hover, a.action:hover { border-color: var(--gold); background: #233c32; }
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+.button-primary, a.button-primary {
+  font-weight: 800; background: var(--gold); color: #1b170f; border-color: var(--gold);
+}
+.button-primary:hover, a.button-primary:hover { background: #ffdfa6; color: #111; }
+a { color: var(--gold); }
+h1, h2, h3, p { margin-top: 0; }
+#app { min-height: 100dvh; display: flex; flex-direction: column; }
+.top {
+  padding: .8rem clamp(1rem, 3vw, 3rem); display: flex; align-items: center; gap: 1rem;
+  flex-wrap: wrap; justify-content: space-between; background: #0b1713; border-bottom: 1px solid #4d4432;
+}
+.wordmark { font-family: var(--serif); font-size: clamp(1.15rem, 2.2vw, 1.55rem); font-weight: 700; }
+.tools, .media-actions, .transport { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; }
+.tools { font-size: .875rem; }
+#stage { flex: 1; display: grid; align-content: stretch; position: relative; min-width: 0; }
+.scene {
+  position: relative; isolation: isolate; min-width: 0; width: 100%;
+  min-height: 490px; display: grid; align-items: center; padding: clamp(1.45rem, 5vw, 6rem);
+  background: #131b15;
+}
+.scene::before {
+  z-index: -2; content: ""; position: absolute; inset: 0;
+  background-image: var(--scene-image); background-position: center; background-size: cover;
+}
+.scene::after {
+  z-index: -1; content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, #0a1612 0%, #0a1612ed 29%, #102018af 59%, #0a151127 100%);
+}
+.welcome { min-height: calc(100dvh - 65px); }
+.welcome::after {
+  background: linear-gradient(90deg, #0a1511cb, #0a1511a6 33%, #0c191252 60%, #0a151100);
+}
+.welcome-copy { max-width: 52rem; }
+.welcome h1 {
+  font-family: var(--serif); font-size: clamp(3.2rem, 7.25vw, 8.15rem); letter-spacing: -.064em;
+  line-height: .91; margin: .55rem 0 1.25rem; text-shadow: 0 4px 32px #15110b;
+}
+.welcome h1 span { display: block; color: var(--gold); }
+.welcome p { font-size: clamp(1.25rem, 2.3vw, 1.65rem); margin-bottom: 1.65rem; }
+.welcome .button-primary { padding: .85rem 1.4rem; font-size: 1.15rem; }
+.overline {
+  font-size: clamp(.86rem, 1.5vw, 1.14rem); font-weight: 800; letter-spacing: .12em;
+  color: var(--gold); margin: 0 0 .55rem; text-transform: uppercase;
+}
+h1.scene-title {
+  font-family: var(--serif); font-size: clamp(2.25rem, 5.05vw, 5.1rem);
+  line-height: 1.03; letter-spacing: -.04em; margin: 0 0 .65rem; max-width: 1250px;
+}
+.subtitle { font-size: clamp(1.2rem, 2.35vw, 1.8rem); color: var(--soft); margin: 0 0 1.5rem; }
+.cards {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: .7rem;
+  max-width: min(100%, 1050px); margin: 1.4rem 0 0;
+}
+.fact {
+  background: #0e211bea; border: 1px solid #9b7850; border-top: 3px solid var(--gold);
+  border-radius: 3px; display: grid; gap: .35rem; padding: .85rem 1rem;
+}
+.fact span { color: var(--gold); font-weight: 800; letter-spacing: .06em; font-size: clamp(.82rem, 1.45vw, 1.1rem); }
+.fact strong { font-size: clamp(1.18rem, 2.35vw, 1.95rem); line-height: 1.18; }
+.trivia::after { background: linear-gradient(90deg, #10241de8, #10241de3 55%, #10241d9c); }
+.prompt {
+  font-family: var(--serif); font-size: clamp(1.65rem, 3.7vw, 3.45rem); line-height: 1.12;
+  font-weight: 700; max-width: 68rem; margin-bottom: 1rem;
+}
+.choices { list-style: none; display: grid; gap: .45rem; padding: 0; margin: 0; max-width: 56rem; }
+.choices button {
+  justify-content: flex-start; text-align: left; width: 100%; gap: .7rem;
+  font-size: clamp(1.2rem, 2.4vw, 2rem); line-height: 1.12; min-height: 52px;
+  background: #142c24f5; padding: .52rem .8rem; border-color: #937b50;
+}
+.choices button[aria-pressed="true"] { background: #682b37; border-color: var(--cream); }
+.choices button[disabled] { opacity: .9; }
+.choices button.correct { background: var(--gold); color: #211810; opacity: 1; border-color: #fff0cb; }
+.number {
+  display: inline-grid; place-items: center; min-width: 1.55em; min-height: 1.55em;
+  padding: .16rem; border: 1px solid currentColor; border-radius: 50%; font-size: .72em;
+}
+.reveal-control { margin-top: .8rem; }
+.result {
+  color: var(--cream); font-size: clamp(1.24rem, 2.55vw, 2.15rem); font-weight: 800;
+  line-height: 1.14; max-width: 57rem; margin: .8rem 0 0;
+}
+.credit { position: absolute; bottom: .5rem; right: .8rem; margin: 0; font-size: .75rem; color: #fff1d7; text-shadow: 0 1px 5px #000; }
+.screen {
+  min-width: 0; padding: clamp(.6rem, 2vw, 1.4rem); display: grid; justify-items: center; align-content: center;
+  background: radial-gradient(ellipse at 52% -25%, #3b2028 0, #0a1512 76%);
+}
+.media-frame {
+  width: min(100%, 1250px, max(530px, calc((100dvh - 235px) * 16 / 9)));
+  position: relative; aspect-ratio: 16 / 9; border: 1px solid #8b724d; border-radius: 6px;
+  overflow: hidden; background: #0a1511; box-shadow: 0 8px 28px #0008;
+}
+.media-frame .scene { height: 100%; min-height: 0; padding: clamp(1rem, 4vw, 4rem); }
+.media-frame h1 { max-width: 75%; }
+.media-frame .subtitle { margin: 0; }
+.media-frame iframe { position: absolute; inset: 0; border: 0; width: 100%; height: 100%; }
+.media-actions { width: min(100%, 1250px); justify-content: center; padding-top: .7rem; }
+.media-actions button, .media-actions a { text-align: center; }
+.media-frame .backup-copy { max-width: 38rem; color: var(--cream); font-size: clamp(1.12rem, 2.5vw, 2rem); margin: .5rem 0 0; }
+#rail { border-top: 1px solid #4d4432; background: #0b1713; padding: .55rem clamp(1rem, 3vw, 3rem) .75rem; }
+#chapters { display: flex; gap: .4rem; flex-wrap: wrap; margin: 0 0 .55rem; }
+#chapters button { flex: 1 1 auto; background: #14231e; min-height: 35px; font-size: .83rem; padding: .35rem .6rem; }
+#chapters button[aria-current="step"] { border-color: var(--gold); background: #362b1b; color: var(--gold); }
+.transport { justify-content: space-between; }
+.nav-steps { display: flex; gap: .55rem; }
+#progress { color: var(--soft); font-size: .9rem; margin: 0; }
+dialog {
+  background: var(--panel); color: var(--cream); border: 1px solid var(--line);
+  padding: 0; border-radius: 7px; width: min(92vw, 960px); max-height: 86dvh;
+}
+dialog::backdrop { background: #030e0ace; }
+.guide-header, .guide-body { padding: 1rem clamp(.85rem, 3vw, 2rem); }
+.guide-header {
+  display: flex; justify-content: space-between; gap: .65rem; align-items: center;
+  position: sticky; top: 0; z-index: 2; background: #10211b; border-bottom: 1px solid var(--line);
+}
+.guide-header h2 { margin: 0; font-family: var(--serif); font-size: clamp(1.3rem, 3vw, 2rem); }
+.guide-body h3 { font-size: 1.25rem; margin: 1rem 0 .5rem; }
+.guide-body p { line-height: 1.55; }
+.guide-body summary { color: var(--gold); cursor: pointer; font-weight: 800; padding: .45rem 0; }
+.guide-body ol { padding-left: 1.6rem; }
+.guide-body li { margin: 0 0 .7rem; }
+.guide-body li p { margin: .35rem 0 0; }
+.guide-cue { margin-bottom: .8rem; padding: .8rem 1rem; border: 1px solid #867047; border-radius: 4px; }
+.guide-cue p { margin: .4rem 0 .1rem; }
+.jump { margin-left: .5rem; min-height: 33px; padding: .2rem .55rem; }
+@media (max-width: 600px), (max-height: 780px) {
+  .scene { min-height: 350px; padding: clamp(1.1rem, 3.25vw, 2.3rem); }
+  .welcome { min-height: calc(100dvh - 65px); }
+  .trivia h1.scene-title { font-size: clamp(1.7rem, 4vw, 3.55rem); }
+  .trivia .prompt { font-size: clamp(1.35rem, 3.2vw, 2.55rem); }
+  .choices button { min-height: 44px; }
+  .credit { font-size: .65rem; }
+}
+@media (max-width: 600px) {
+  .scene::after { background: linear-gradient(90deg, #0a1612ef 0, #0a1612b0 100%); }
+  .media-frame { min-height: 238px; }
+  .media-frame h1 { max-width: 100%; }
+  .welcome h1 { font-size: clamp(2.6rem, 10vw, 5.1rem); }
+  .tools { gap: .35rem; }
+  .tools button { padding: .4rem .55rem; min-height: 36px; }
+  #chapters button { flex: 1 0 30%; }
+}
+@media (prefers-reduced-motion: no-preference) { .scene, .screen { animation: arrive .22s ease-out; } }
+@keyframes arrive { from { opacity: .80; } to { opacity: 1; } }
+@media print {
+  :root { color-scheme: light; }
+  body { background: white; color: black; font: 11pt/1.4 Georgia, serif; }
+  #app, .guide-header .tools, .jump, #guide-intro .current-guide, .guide-body > details:not(.runsheet) { display: none !important; }
+  dialog[open] { display: block; position: static; border: 0; width: 100%; max-width: none; max-height: none; overflow: visible; background: white; color: black; }
+  dialog::backdrop { display: none; }
+  .guide-header { position: static; background: white; color: black; }
+  .guide-body, .guide-header { padding: 0; }
+  a, .guide-body summary { color: black; }
+  .guide-body li { break-inside: avoid; }
+}
+:root {
+  --floor: #100a0c;
+  --panel: #1a0f12;
+  --cream: #fff3e0;
+  --soft: #e7d2b8;
+  --gold: #f1cb85;
+  --line: #885f41;
+  --crimson: #741a28;
+  --focus: #ffe09c;
+}
+.top {
+  background: linear-gradient(#281317, #130b0d);
+  border-bottom: 1px solid #865436;
+  box-shadow: 0 4px 18px #0008;
+  position: relative;
+  z-index: 1;
+}
+.wordmark {
+  letter-spacing: .11em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 700;
+}
+button, a.action {
+  border-color: #80563d;
+  background: #27171a;
+}
+button:hover, a.action:hover { background: #4a2026; }
+.button-primary, a.button-primary {
+  background: linear-gradient(180deg, #fce0a1, #d8a456);
+  color: #241508;
+  border-color: #ffda97;
+}
+.button-primary:hover, a.button-primary:hover { background: #ffdfa6; }
+.scene { background: #1a0e13; }
+.scene::before {
+  background-position: center center;
+}
+.scene::after {
+  background: linear-gradient(90deg, #100b0e 0%, #10080de8 34%, #150a10a8 61%, #15060910 100%);
+}
+.welcome::after {
+  background: linear-gradient(90deg, #0a0608df 0%, #0a0608d0 27%, #0a06086e 64%, #0a060800);
+}
+.welcome::before {
+  background-position: 66% center;
+}
+.welcome-copy {
+  position: relative;
+  max-width: 64rem;
+  padding: .8rem clamp(.3rem, 2vw, 1.6rem) .8rem 0;
+}
+.welcome-copy .overline {
+  display: inline-block;
+  border-bottom: 1px solid #a17346;
+  padding-bottom: .6rem;
+  margin-bottom: 1rem;
+  letter-spacing: .17em;
+}
+.welcome h1 {
+  font-size: clamp(3.5rem, 10.25vw, 10.75rem);
+  letter-spacing: -.076em;
+  line-height: .82;
+  margin: .1rem 0 1.6rem;
+  text-shadow: 0 0 2rem #0c0707, 0 .1em .13em #050303;
+}
+.welcome h1 span {
+  color: var(--gold);
+}
+.welcome h1 .strap {
+  font-family: var(--sans);
+  letter-spacing: .2em;
+  color: #f4e1c5;
+  font-weight: 700;
+  font-size: clamp(.9rem, 2.2vw, 1.45rem);
+  text-transform: uppercase;
+  margin: 0 0 1rem .16em;
+}
+.open-showtime { color: #f4e1c5; letter-spacing: .025em; }
+.welcome .button-primary { min-width: min(13rem, 100%); }
+.fact {
+  background: linear-gradient(145deg, #351920f5, #170c10fc);
+  border-color: #997049;
+  border-top-color: #f1cb85;
+}
+.trivia::after {
+  background: linear-gradient(90deg, #1d0a10f0, #1c0e14d9 75%, #160c1280);
+}
+.choices button {
+  background: #2a151bf5;
+  border-color: #b08156;
+}
+.choices button:hover, .choices button[aria-pressed="true"] { background: #6c1d2c; }
+.choices button.correct { background: #f1cb85; border-color: #fff1cb; }
+.screen {
+  background: radial-gradient(ellipse at 52% 0%, #49202a 0%, #1d0e14 49%, #0e0709 86%);
+  padding-top: .65rem;
+}
+.media-banner {
+  width: min(100%, 1250px, max(530px, calc((100dvh - 242px) * 16 / 9)));
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .35rem 1rem;
+  padding-block: .38rem .55rem;
+}
+.media-banner h1 {
+  margin: 0;
+  font-size: clamp(1.4rem, 2.75vw, 2.35rem);
+}
+.media-banner p {
+  color: var(--soft);
+  margin: 0;
+  font-size: clamp(.87rem, 1.5vw, 1.05rem);
+}
+.media-frame {
+  width: min(100%, 1250px, max(530px, calc((100dvh - 242px) * 16 / 9)));
+  background: #0a0507;
+  border: 2px solid #ad7745;
+  box-shadow: 0 0 0 1px #1c090e, 0 0 0 4px #503126, 0 12px 30px #060305;
+  border-radius: 5px;
+}
+.media-actions { padding-top: .6rem; }
+.media-actions button, .media-actions a {
+  font-size: .88rem;
+  min-height: 38px;
+  padding-block: .4rem;
+}
+.media-status {
+  width: min(100%, 1250px);
+  text-align: center;
+  color: var(--soft);
+  margin: .55rem 0 0;
+}
+#rail {
+  background: #141013;
+  border-top: 1px solid #7b5238;
+}
+#chapters button { background: #28191e; }
+#chapters button[aria-current="step"] { background: #5e202c; color: #fff2d4; }
+.guide-header { background: #241418; }
+.guide-body .recording-row { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; }
+.guide-body .recording-row button, .guide-body .recording-row a { min-height: 36px; font-size: .85rem; }
+.narration-controls { margin-top: 1.2rem; }
+@media (max-width: 600px) {
+  .scene::after { background: linear-gradient(90deg, #160c11ef 0, #160c119c 100%); }
+  .welcome h1 { font-size: clamp(2.7rem, 14vw, 6rem); }
+  .media-frame { min-height: unset; }
+}
+@media print {
+  #elevenlabs-guide, .narration-controls { display: none !important; }
+}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="wordmark">Copacabana</div>
+    <div class="tools" aria-label="Presentation tools">
+      <button id="clips-button" type="button">Clips</button>
+      <button id="guide-button" type="button">Host guide</button>
+      <button id="fullscreen" type="button" title="Full screen (F)">Full screen</button>
+      <button id="restart" type="button" hidden>Start over</button>
+    </div>
+  </header>
+  <main id="stage" aria-label="Presentation"></main>
+  <footer id="rail" hidden>
+    <nav id="chapters" aria-label="Jump to a chapter"></nav>
+    <div class="transport">
+      <p id="progress"></p>
+      <div class="nav-steps">
+        <button id="prev" type="button" title="Previous cue (Left arrow)">‹ Back</button>
+        <button id="next" class="button-primary" type="button" title="Next cue (Right arrow)">Next ›</button>
+      </div>
+    </div>
+  </footer>
+</div>
+<dialog id="guide" aria-labelledby="guide-title">
+  <div class="guide-header">
+    <h2 id="guide-title">A.J.’s Host Guide</h2>
+    <div class="tools">
+      <button id="print-guide" type="button">Print</button>
+      <form method="dialog"><button type="submit">Close</button></form>
+    </div>
+  </div>
+  <div class="guide-body">
+    <div id="guide-intro">
+      <p><strong>45 minutes</strong> · 29 min clips and listening · 8 min live narration · 8 min table play</p>
+      <p>Use the arrow keys or Back and Next to move between cues. F toggles full screen. For games, take a show of hands, select the room’s choice, then reveal. Nobody needs a device.</p>
+      <p>Play each clip from the player inside the presentation. The planned stopping point is built into the player. The YouTube source link and a still with the main takeaway are available under each clip. The show needs internet for playback.</p>
+      <div id="current-cue" class="guide-cue current-guide" hidden></div>
+    </div>
+    <details class="runsheet" open>
+      <summary>Running order and presenter cues</summary>
+      <ol id="guide-scenes"></ol>
+    </details>
+    <details id="clip-library">
+      <summary>Clip list</summary>
+      <ul id="clip-list"></ul>
+    </details>
+    <details>
+      <summary>Encore and archival photo</summary>
+      <ul>
+        <li><button id="encore-button" type="button">Play the Willie Colón encore ›</button></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:The_Copacabana.jpg" target="_blank" rel="noopener">Willie Colón at the actual 2011 Times Square opening</a>. Archival photograph with credit on the source page.</li>
+      </ul>
+    </details>
+    <details id="elevenlabs-guide">
+      <summary>Narration track list</summary>
+      <p>A.J. can read the five history cues live. The tracks can be added when the recordings are ready.</p>
+      <ol id="recording-list"></ol>
+    </details>
+    <details>
+      <summary>History sources</summary>
+      <ul id="source-list"></ul>
+      <p>The nightclub, kitchen and Miami Beach show cards use original period-inspired illustrations. The music and film cards identify what each clip shows or where it was recorded.</p>
+    </details>
+  </div>
+</dialog>
+<script>
+const artData = { nightclub: "copacabana-art/showroom.webp", backroom: "copacabana-art/backroom.webp", kitchen: "copacabana-art/kitchen.webp", miami: "copacabana-art/miami.webp" };
+const acts = [
+  "Dinner at the Copa",
+  "Havana to Manhattan",
+  "The Main Room",
+  "Who Got Through the Door?",
+  "The Copa Goes to Hollywood"
+];
+
+const scenes = [
+  {
+    act: 0, kind: "media", seconds: 135, title: "Tico-Tico no Fubá",
+    artist: "Carmen Miranda", label: "1947 film performance · Copacabana",
+    id: "wFOogEdoQwo", art: "nightclub",
+    note: "Opening reel. Cue 0:00 and play through the number, up to 2:15. This is a scene from the 1947 musical comedy, with a Brazilian choro as its centerpiece. The film supplies the look of the evening. The actual New York club gets its own introduction on the next card.",
+    backup: "Carmen Miranda gives Hollywood’s Copa a burst of Brazilian choro. The Manhattan club borrowed its name from Rio’s Copacabana Beach."
+  },
+  {
+    act: 0, kind: "host", seconds: 120, title: "A table on East 60th Street",
+    subtitle: "New York City · 1940", art: "nightclub", audio: "01-east-60th-street.mp3",
+    cards: [["THE ROOM", "Tropical décor"], ["THE BILL", "Orchestras and floor shows"], ["THE TABLE", "Dinner with the show"]],
+    note: "Introduce the Manhattan supper club, its tropical décor and dinner shows. Set up Order for the Table."
+  },
+  {
+    act: 0, kind: "quiz", seconds: 90, title: "Order for the Table",
+    art: "nightclub", prompt: "Which food was the New York Copa known for?",
+    choices: ["Chow mein", "Lobster rolls", "Spaghetti and meatballs"], answer: 0,
+    reveal: "The Copa’s kitchen was known for Chinese food, including chow mein.",
+    note: "Read all three choices. Have tables vote with one, two or three fingers, then select the room’s choice and reveal. Ask for one callout. What did people order on a big night out?"
+  },
+  {
+    act: 1, kind: "host", seconds: 105, title: "Follow the rhythm",
+    subtitle: "Three cities, three connections", art: "nightclub", audio: "02-havana-to-manhattan.mp3",
+    cards: [["RIO DE JANEIRO", "The Copa’s name"], ["HAVANA", "Cuban roots of mambo"], ["NEW YORK", "The Palladium made mambo a craze"]],
+    note: "Connect Rio, Havana and New York. Introduce the Palladium and invite the room to listen for Puente’s timbales."
+  },
+  {
+    act: 1, kind: "media", seconds: 160, title: "Mambo Gozón",
+    artist: "Tito Puente", label: "Mambo listening example · record audio",
+    id: "tdrnAfgYfJg", art: "nightclub",
+    note: "Play up to 2:40. Let the rhythm carry this cue. Listen for the percussion under the horn lines. This is a listening example for New York’s mambo era.",
+    backup: "Tito Puente, Machito and Tito Rodríguez were the Palladium’s marquee mambo names. Mambo’s Cuban roots and New York’s big-band sound met on the dance floor."
+  },
+  {
+    act: 1, kind: "quiz", seconds: 120, title: "Name That Sound",
+    art: "nightclub", prompt: "Which rhythm just took over the room?",
+    choices: ["Foxtrot", "Mambo", "Disco"], answer: 1,
+    reveal: "Mambo. The Palladium turned New York’s mambo craze into a night out.",
+    note: "Invite a table to name the sound before you read the choices. Take a vote, reveal, and invite a seated tap-along or ask who remembers seeing the mambo danced. If the recording was skipped, ask which rhythm connects Cuban music to New York’s Palladium."
+  },
+  {
+    act: 2, kind: "media", seconds: 187, title: "Dean Martin & Jerry Lewis",
+    artist: "The Colgate Comedy Hour", label: "1950s television excerpt",
+    id: "kH3PavnXzno", art: "nightclub",
+    note: "Play the first 3:07. The team’s 1948 New York debut and 1956 farewell happened at the Copa. This television excerpt gives the audience a taste of the act.",
+    backup: "The Copa booked Martin and Lewis for their New York debut in 1948. Their final performance as a team was back at the Copa in 1956."
+  },
+  {
+    act: 2, kind: "host", seconds: 105, title: "Who ran the room?",
+    subtitle: "Three names behind the marquee", art: "backroom", audio: "03-who-ran-the-room.mp3",
+    cards: [["MONTE PROSER", "Opened the club"], ["JULES PODELL", "Ran the room"], ["FRANK COSTELLO", "Mob-connected partner"]],
+    note: "Introduce Proser, Podell and Costello. Set up the 1957 Yankees night and give Sammy Davis Jr. the stage first."
+  },
+  {
+    act: 2, kind: "media", seconds: 180, title: "Mr. Bojangles",
+    artist: "Sammy Davis Jr.", label: "Later performance · stage excerpt",
+    id: "n5ZFvAS24PQ", art: "nightclub",
+    note: "Play up to 3:00. Sammy was headlining on the night of the brawl. This later performance gives the headliner his own moment.",
+    backup: "Sammy Davis Jr. was onstage at the Copa on May 16, 1957. His 1964 return drew record crowds to the club."
+  },
+  {
+    act: 2, kind: "media", seconds: 200, title: "Mickey Mantle remembers",
+    artist: "The 1957 Yankees night", label: "Eyewitness recollection · recorded years later",
+    id: "cuGnaUIBQrA", art: "backroom",
+    note: "Cue 0:00 and plan to leave at 3:20. One eyewitness tells a funny courtroom story about a night that started with racist abuse. Accounts differ about who struck the patron. Preview the language and use the still if the clip is a poor fit for the room.",
+    backup: "Six Yankees came to celebrate Billy Martin’s birthday. Racist heckling of Sammy Davis Jr. preceded a fight. Accounts differ about who threw the punch."
+  },
+  {
+    act: 2, kind: "quiz", seconds: 90, title: "The Birthday Table",
+    art: "nightclub", prompt: "Whose birthday were the Yankees celebrating?",
+    choices: ["Yogi Berra", "Mickey Mantle", "Billy Martin"], answer: 2,
+    reveal: "Billy Martin was turning 29. Sammy Davis Jr. was the headliner.",
+    note: "Read the three names, take a vote and reveal. Invite anyone who remembers the Yankees of that era to name a favorite player. Let the night’s disputed details stay open."
+  },
+  {
+    act: 3, kind: "host", seconds: 90, title: "Josephine Baker’s condition",
+    subtitle: "Copa City · Miami Beach · 1951", art: "miami", audio: "04-josephine-bakers-condition.mp3",
+    cards: [["NEW YORK", "10 East 60th Street"], ["MIAMI BEACH", "Copa City on Dade Boulevard"]],
+    note: "Distinguish Miami Beach’s Copa City from the New York club. Explain Baker’s admission condition, then lead into the New York live recordings."
+  },
+  {
+    act: 3, kind: "media", seconds: 150, title: "J’ai deux amours",
+    artist: "Josephine Baker", label: "1968 French television performance · INA archive",
+    id: "gRfrUdsL4Pk", art: "miami",
+    note: "Play up to 2:30. This performance illustrates Baker’s stage presence. Introduce her 1951 Miami Beach engagement using the preceding card.",
+    backup: "Josephine Baker demanded that Copa City admit Black and white guests. She took the Miami Beach stage before an integrated audience in January 1951."
+  },
+  {
+    act: 3, kind: "media", seconds: 160, title: "Try a Little Tenderness / You Send Me",
+    artist: "Sam Cooke", label: "Recorded live at the New York Copa · 1964",
+    id: "IPPDy0JdU0g", art: "nightclub",
+    note: "Play up to 2:40 from the three-song medley, which also includes “For Sentimental Reasons.” Let the room hear how Cooke shapes the transitions and sings to the tables.",
+    backup: "Sam Cooke recorded at the New York Copa in 1964. His set moved among standards, folk songs and his own hits."
+  },
+  {
+    act: 3, kind: "media", seconds: 150, title: "Back in My Arms Again",
+    artist: "The Supremes", label: "Recorded live at the New York Copa · 1965",
+    id: "p7MQIjkhb5M", art: "nightclub",
+    note: "Play up to 2:30. Let the song and the room’s reaction speak for themselves.",
+    backup: "In 1965, the Supremes brought Motown hits to the Copa’s supper-club audience and recorded a live album there."
+  },
+  {
+    act: 3, kind: "quiz", seconds: 105, title: "Which Copa?",
+    art: "miami", prompt: "Which room did Josephine Baker agree to play once it would admit an integrated audience?",
+    choices: ["New York’s Copacabana", "Miami Beach’s Copa City"], answer: 1,
+    reveal: "Copa City in Miami Beach. Baker made admission part of her contract.",
+    note: "Let the room call out the city first, then tap Reveal. If residents want to talk, invite one memory of seeing a performer on a bill and what they remember about the room."
+  },
+  {
+    act: 4, kind: "media", seconds: 180, title: "Through the kitchen",
+    artist: "Goodfellas", label: "1990 film scene · dramatization",
+    id: "KczaVhsrsH4", art: "kitchen",
+    note: "Play the uninterrupted tracking shot, approximately three minutes. Give the room one thing to watch for. How long does it take before you realize the camera hasn’t cut? Check the language in the excerpt before projecting it.",
+    backup: "Scorsese’s famous tracking shot follows Henry and Karen down a service staircase, through the kitchen and to a prime table. Notice how many people already know Henry."
+  },
+  {
+    act: 4, kind: "host", seconds: 60, title: "The Copa gets a second act",
+    subtitle: "Disco and salsa in New York", art: "nightclub", audio: "05-the-copas-second-act.mp3",
+    cards: [["1976", "The Copa reopens as a disco"], ["1978", "Barry Manilow’s Copa hit"], ["2011", "Willie Colón opens the Times Square room"]],
+    note: "Connect the Goodfellas scene to the club’s changing identity. Introduce the disco era, the Manilow song and later salsa bookings."
+  },
+  {
+    act: 4, kind: "media", seconds: 238, title: "Copacabana (At the Copa)",
+    artist: "Barry Manilow", label: "1978 hit · original recording",
+    id: "GYvyzg3KtpY", art: "nightclub",
+    note: "Play through the song, up to 3:58, then invite the final show-of-hands vote. Lola, Tony and Rico are characters in a story song.",
+    backup: "Barry Manilow’s 1978 disco hit tells the fictional story of Lola, Tony and Rico. The real New York venue had already reopened as a disco two years earlier."
+  },
+  {
+    act: 4, kind: "poll", seconds: 75, title: "One Last Table",
+    art: "nightclub", prompt: "If you could go back for one night, which Copa would you choose?",
+    choices: ["The supper club", "The disco", "Salsa night"],
+    note: "Read all three, count a show of hands, and click the room’s favorite. Thank everyone for spending the evening at the Copa. If there’s extra time, open the Willie Colón encore in the host menu."
+  }
+];
+
+const encore = {
+  kind: "media", seconds: 210, title: "Idilio", artist: "Willie Colón",
+  label: "Salsa encore · live performance", id: "ijvhCV2iqbQ", art: "nightclub",
+  note: "This optional performance follows the regular 45-minute program.",
+  backup: "Willie Colón headlined the Times Square Copacabana’s 2011 reopening. His trombone and his arrangements helped shape New York salsa."
+};
+
+// Add filenames here when the recorded MP3s are published in copacabana-audio/.
+const recordedTracks = new Set();
+
+const references = [
+  ["Kristin Baggelaar’s history of the club · Arcadia Publishing", "https://books.google.com/books?id=gP0RDAEACAAJ"],
+  ["The Copa and its New York history · The Bowery Boys", "https://www.boweryboyshistory.com/2019/02/the-film-green-book-visits-the-copacabana-the-pillar-of-new-yorks-glamorous-volatile-nightlife.html"],
+  ["Afro-Cuban rhythms and the Palladium · Lincoln Center", "https://arg.lincolncenter.org/feature/legacies-of-san-juan-hill/if-youd-like-to-go-latin-here-in-manhattan-try-cha-cha-cha"],
+  ["Mambo and bolero at the Palladium · The Clemente", "https://historias.nyc/nueva-york-chronicles/topic/mambo-and-bolero-in-midtown/"],
+  ["The Yankees’ 1957 night · SABR", "https://sabr.org/gamesproj/game/june-16-1957-billy-martin-switches-uniforms-and-homers-in-kansas-city-athletics-debut/"],
+  ["A 1949 Copa menu and review", "https://tipsontables.com/copacabana.html"],
+  ["Nightclubs, comedy and organized crime · PBS", "https://www.pbs.org/wnet/makeemlaugh/comedys-evolution/history-clubs-camps-and-catskills/29/"],
+  ["Barry Manilow’s Grammy for “Copacabana” · Recording Academy", "https://www.grammy.com/news/barry-manilow-copacabana-1979-grammys-win-acceptance-speech-video-rewind/"],
+  ["Copa City · Florida Historical Quarterly", "https://stars.library.ucf.edu/fhq/vol95/iss4/5/"],
+  ["Baker’s contract · Miami Design Preservation League", "https://mdpl.org/news/2021/11/josephine-baker-performs-at-copa-city-club-miami-beach/"],
+  ["Copa City building · Harry Ransom Center", "https://research.hrc.utexas.edu/NBGPublic/details.cfm?id=501"],
+  ["Sam Cooke at the Copa · ABKCO", "https://www.abkco.com/store/sam-cooke-at-the-copa/"],
+  ["The Goodfellas tracking shot · Filmmaker Magazine", "https://filmmakermagazine.com/93916-steadicam-operator-larry-mcconkey-on-filming-the-goodfellas-copacabana-tracking-shot-and-the-early-days-of-steadicam/"],
+  ["The Times Square reopening · DNAinfo", "https://www.dnainfo.com/new-york/20110713/midtown/copacabana-reopens-times-square-after-fouryear-hiatus/"]
+];
+
+const stage = document.querySelector("#stage");
+const rail = document.querySelector("#rail");
+const chapters = document.querySelector("#chapters");
+const progress = document.querySelector("#progress");
+const previousButton = document.querySelector("#prev");
+const nextButton = document.querySelector("#next");
+const restartButton = document.querySelector("#restart");
+const fullScreenButton = document.querySelector("#fullscreen");
+const guide = document.querySelector("#guide");
+const currentCue = document.querySelector("#current-cue");
+const canEmbed = /^https?:$/.test(location.protocol);
+const total = scenes.reduce((sum, scene) => sum + scene.seconds, 0);
+const startTimes = scenes.map((_, index) => scenes.slice(0, index).reduce((sum, scene) => sum + scene.seconds, 0));
+const answers = new Map();
+let index = -1;
+let previousGuideState;
+let activePlayer;
+let youtubeApi;
+
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+function button(label, onClick, className) {
+  const node = element("button", className, label);
+  node.type = "button";
+  node.addEventListener("click", onClick);
+  return node;
+}
+function externalLink(label, url, className) {
+  const node = element("a", className, label);
+  node.href = url;
+  node.target = "_blank";
+  node.rel = "noopener";
+  return node;
+}
+function time(seconds) {
+  return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+}
+function webVideo(scene) {
+  const url = new URL("https://www.youtube.com/watch");
+  url.searchParams.set("v", scene.id);
+  if (scene.start) url.searchParams.set("t", scene.start);
+  return url.href;
+}
+function illustratedScene(art, className = "") {
+  const scene = element("section", ("scene " + className).trim());
+  scene.style.setProperty("--scene-image", 'url("' + artData[art] + '")');
+  return scene;
+}
+function heading(title) {
+  const node = element("h1", "scene-title", title);
+  node.tabIndex = -1;
+  return node;
+}
+function welcome() {
+  const section = illustratedScene("nightclub", "welcome");
+  const copy = element("div", "welcome-copy");
+  const title = heading("");
+  title.append(element("span", "strap", "A night at the"), element("span", "", "Copacabana"));
+  copy.append(
+    element("p", "overline", "The Bristal at Sayville"),
+    title,
+    element("p", "open-showtime", "A 45-minute supper-club show with A.J."),
+    button("Start the show ›", () => go(0), "button-primary")
+  );
+  section.append(copy, element("p", "credit", "Period-inspired illustration"));
+  return section;
+}
+function hostScene(scene) {
+  const section = illustratedScene(scene.art);
+  const copy = element("div");
+  copy.append(element("p", "overline", scene.subtitle), heading(scene.title));
+  const cards = element("div", "cards");
+  for (const [label, detail] of scene.cards) {
+    const card = element("div", "fact");
+    card.append(element("span", "", label), element("strong", "", detail));
+    cards.append(card);
+  }
+  copy.append(cards);
+  if (recordedTracks.has(scene.audio)) {
+    const audio = element("audio", "narration-controls");
+    audio.controls = true;
+    audio.preload = "none";
+    audio.src = "copacabana-audio/" + scene.audio;
+    audio.setAttribute("aria-label", "Narration for " + scene.title);
+    copy.append(audio);
+  }
+  section.append(copy, element("p", "credit", "Period-inspired illustration"));
+  return section;
+}
+function loadYoutubeApi() {
+  if (!youtubeApi) {
+    youtubeApi = new Promise(resolve => {
+      if (window.YT?.Player) {
+        resolve(window.YT);
+        return;
+      }
+      window.onYouTubeIframeAPIReady = () => resolve(window.YT);
+      const script = element("script");
+      script.src = "https://www.youtube.com/iframe_api";
+      script.async = true;
+      script.addEventListener("error", () => resolve(null), { once: true });
+      document.head.append(script);
+    });
+  }
+  return youtubeApi;
+}
+function stopClip() {
+  if (activePlayer) {
+    activePlayer.destroy();
+    activePlayer = null;
+  }
+}
+function mediaScene(scene) {
+  const section = element("section", "screen");
+  const banner = element("div", "media-banner");
+  const frame = element("div", "media-frame");
+  const controls = element("div", "media-actions");
+  const status = element("p", "media-status");
+  status.hidden = true;
+  status.setAttribute("role", "status");
+  banner.append(heading(scene.title), element("p", "", scene.artist + " · " + scene.label));
+
+  const cover = illustratedScene(scene.art);
+  const details = element("div");
+  details.append(
+    element("p", "overline", scene.artist),
+    element("p", "backup-copy", scene.backup)
+  );
+  cover.append(details, element("p", "credit", "Period-inspired illustration"));
+
+  let showingStill = !canEmbed;
+  let fallbackIndex = -1;
+  let currentId = scene.id;
+  const source = externalLink("YouTube source ↗", webVideo(scene), "action");
+  const toggle = button(showingStill ? "Load player" : "Show still", () => {
+    if (showingStill) mountPlayer(false);
+    else showStill();
+  });
+  toggle.hidden = !canEmbed;
+  function showStill() {
+    stopClip();
+    frame.replaceChildren(cover);
+    showingStill = true;
+    toggle.textContent = "Return to player";
+    status.hidden = true;
+  }
+  function mountPlayer(autoplay) {
+    stopClip();
+    delete frame.dataset.playback;
+    showingStill = false;
+    toggle.textContent = "Show still";
+    status.hidden = true;
+    const start = scene.start ?? 0;
+    const url = new URL("https://www.youtube.com/embed/" + currentId);
+    const options = {
+      autoplay: Number(autoplay), rel: 0, playsinline: 1, cc_load_policy: 1,
+      start, end: start + scene.seconds, enablejsapi: 1, origin: location.origin
+    };
+    for (const [key, value] of Object.entries(options)) url.searchParams.set(key, value);
+    const iframe = element("iframe");
+    iframe.title = scene.artist + " — " + scene.title;
+    iframe.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    iframe.allowFullscreen = true;
+    iframe.referrerPolicy = "strict-origin-when-cross-origin";
+    iframe.src = url.href;
+    frame.replaceChildren(iframe);
+    loadYoutubeApi().then(api => {
+      if (!api || !iframe.isConnected) return;
+      activePlayer = new api.Player(iframe, {
+        events: {
+          onStateChange: event => {
+            if (!iframe.isConnected) return;
+            if (event.data === api.PlayerState.PLAYING) {
+              frame.dataset.playback = "playing";
+            } else if (event.data === api.PlayerState.ENDED) {
+              frame.dataset.playback = "ended";
+            }
+          },
+          onError: event => {
+            if (!iframe.isConnected) return;
+            if (scene.alternates?.[fallbackIndex + 1]) {
+              currentId = scene.alternates[++fallbackIndex];
+              source.href = webVideo({ ...scene, id: currentId });
+              mountPlayer(true);
+              return;
+            }
+            frame.dataset.playback = "error-" + event.data;
+            status.textContent = "YouTube could not play this embed. Reopen the player or use the still to continue.";
+            status.hidden = false;
+          }
+        }
+      });
+    });
+  }
+  if (canEmbed) mountPlayer(false);
+  else {
+    frame.append(cover);
+    const hosted = externalLink("Open the embedded show ↗", "https://ajpigliacelli-max.github.io/showstoppers/copacabana.html", "action button-primary");
+    controls.append(hosted);
+  }
+  controls.append(toggle, source);
+  section.append(banner, frame, controls, status);
+  return section;
+}
+function gameScene(scene) {
+  const section = illustratedScene(scene.art, "trivia");
+  const content = element("div");
+  const options = element("ol", "choices");
+  const state = answers.get(index) ?? { selected: null, revealed: false };
+  answers.set(index, state);
+  const result = element("p", "result");
+  result.setAttribute("role", "status");
+  const revealButton = button(scene.kind === "poll" ? "Show the room’s pick" : "Reveal answer", () => {
+    state.revealed = true;
+    update();
+  }, "button-primary reveal-control");
+  const choiceButtons = scene.choices.map((choice, choiceIndex) => {
+    const item = element("li");
+    const option = button("", () => {
+      state.selected = choiceIndex;
+      update();
+    });
+    const number = element("span", "number", String(choiceIndex + 1));
+    number.setAttribute("aria-hidden", "true");
+    option.append(number, element("span", "", choice));
+    item.append(option);
+    options.append(item);
+    return option;
+  });
+  function update() {
+    const winning = scene.kind === "poll" ? state.selected : scene.answer;
+    choiceButtons.forEach((option, choiceIndex) => {
+      option.disabled = state.revealed;
+      option.setAttribute("aria-pressed", String(state.selected === choiceIndex));
+      option.classList.toggle("correct", state.revealed && winning === choiceIndex);
+    });
+    revealButton.disabled = state.revealed || (scene.kind === "poll" && state.selected === null);
+    result.textContent = state.revealed
+      ? (scene.kind === "poll" ? "The room chose " + scene.choices[winning].toLowerCase() + "." : scene.reveal)
+      : "";
+  }
+  content.append(heading(scene.title), element("p", "prompt", scene.prompt), options, revealButton, result);
+  section.append(content);
+  update();
+  return section;
+}
+function finale() {
+  const section = illustratedScene("nightclub", "welcome");
+  const copy = element("div", "welcome-copy");
+  copy.append(
+    heading("Thank you for coming to the Copa"),
+    element("p", "", "Your table is always waiting."),
+    button("Start over", reset)
+  );
+  section.append(copy, element("p", "credit", "Period-inspired illustration"));
+  return section;
+}
+function go(target, focus = true) {
+  stopClip();
+  index = Math.max(-1, Math.min(target, scenes.length + 1));
+  const current = scenes[index];
+  let page;
+  if (index === -1) page = welcome();
+  else if (index === scenes.length + 1) page = mediaScene(encore);
+  else if (!current) page = finale();
+  else if (current.kind === "host") page = hostScene(current);
+  else if (current.kind === "media") page = mediaScene(current);
+  else page = gameScene(current);
+  stage.replaceChildren(page);
+  rail.hidden = !current;
+  restartButton.hidden = index < 0 || !current;
+  if (current) {
+    for (let i = 0; i < chapters.children.length; i += 1) {
+      if (i === current.act) chapters.children[i].setAttribute("aria-current", "step");
+      else chapters.children[i].removeAttribute("aria-current");
+    }
+    progress.textContent = time(startTimes[index]) + " / " + time(total) + " scheduled · " + time(current.seconds) + " this cue";
+    nextButton.textContent = index === scenes.length - 1 ? "Finish ›" : "Next ›";
+  }
+  if (focus) {
+    window.scrollTo(0, 0);
+    stage.querySelector("h1").focus({ preventScroll: true });
+  }
+}
+function reset() {
+  answers.clear();
+  go(-1);
+}
+function toggleFullScreen() {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen?.().catch(() => {});
+}
+function playEncore() {
+  guide.close();
+  go(scenes.length + 1);
+  rail.hidden = false;
+  restartButton.hidden = false;
+  progress.textContent = "Encore · " + time(encore.seconds);
+  nextButton.textContent = "Finish ›";
+}
+function buildRecordings() {
+  const list = document.querySelector("#recording-list");
+  for (const scene of scenes.filter(scene => scene.audio)) {
+    list.append(element("li", "", scene.title + " · " + time(scene.seconds)));
+  }
+}
+function buildGuide() {
+  const list = document.querySelector("#guide-scenes");
+  for (const [i, scene] of scenes.entries()) {
+    const item = element("li");
+    const kind = scene.kind === "media" ? "Clip" : scene.kind === "host" ? "Read aloud" : "Table play";
+    item.append(
+      element("strong", "", time(startTimes[i]) + " · " + scene.title),
+      document.createTextNode(" · " + kind + " · " + time(scene.seconds)),
+      button("Go to cue", () => { guide.close(); go(i); }, "jump"),
+      element("p", "", scene.note)
+    );
+    if (scene.id) item.append(externalLink("YouTube ↗", webVideo(scene)));
+    list.append(item);
+  }
+  const clips = document.querySelector("#clip-list");
+  for (const [i, scene] of [...scenes, encore].entries()) {
+    if (scene.kind !== "media") continue;
+    const item = element("li");
+    item.append(
+      element("strong", "", scene.artist + " · " + scene.title),
+      button("Load clip", () => {
+        if (scene === encore) playEncore();
+        else {
+          guide.close();
+          go(i);
+        }
+      }, "jump"),
+      document.createTextNode(" · "),
+      externalLink("Source ↗", webVideo(scene))
+    );
+    clips.append(item);
+  }
+  const sources = document.querySelector("#source-list");
+  for (const [label, url] of references) {
+    const item = element("li");
+    item.append(externalLink(label, url));
+    sources.append(item);
+  }
+}
+function showGuide() {
+  const scene = scenes[index];
+  currentCue.hidden = !scene;
+  if (scene) {
+    currentCue.replaceChildren(element("strong", "", "Current cue · " + scene.title), element("p", "", scene.note));
+  }
+  guide.showModal();
+}
+acts.forEach((act, actIndex) => {
+  const firstCue = scenes.findIndex(scene => scene.act === actIndex);
+  chapters.append(button(act, () => go(firstCue)));
+});
+previousButton.addEventListener("click", () => go(index - 1));
+nextButton.addEventListener("click", () => go(index === scenes.length + 1 ? scenes.length : index + 1));
+document.querySelector("#encore-button").addEventListener("click", playEncore);
+restartButton.addEventListener("click", reset);
+fullScreenButton.hidden = !document.fullscreenEnabled;
+fullScreenButton.addEventListener("click", toggleFullScreen);
+document.addEventListener("fullscreenchange", () => {
+  fullScreenButton.textContent = document.fullscreenElement ? "Exit full screen" : "Full screen";
+});
+document.querySelector("#guide-button").addEventListener("click", showGuide);
+document.querySelector("#clips-button").addEventListener("click", () => {
+  showGuide();
+  const library = document.querySelector("#clip-library");
+  library.open = true;
+  library.querySelector("summary").focus();
+});
+document.querySelector("#print-guide").addEventListener("click", () => window.print());
+window.addEventListener("beforeprint", () => {
+  const runsheet = guide.querySelector(".runsheet");
+  previousGuideState = { guideOpen: guide.open, runsheetOpen: runsheet.open };
+  if (!guide.open) showGuide();
+  runsheet.open = true;
+});
+window.addEventListener("afterprint", () => {
+  if (!previousGuideState) return;
+  guide.querySelector(".runsheet").open = previousGuideState.runsheetOpen;
+  if (!previousGuideState.guideOpen) guide.close();
+});
+document.addEventListener("keydown", event => {
+  if (guide.open || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (event.key === "ArrowLeft" && index >= 0) {
+    event.preventDefault();
+    go(index - 1);
+  } else if (event.key === "ArrowRight" && index !== scenes.length) {
+    event.preventDefault();
+    nextButton.click();
+  } else if (event.key.toLowerCase() === "f" && document.fullscreenEnabled) {
+    event.preventDefault();
+    toggleFullScreen();
+  }
+});
+buildRecordings();
+buildGuide();
+go(-1, false);
+
+</script>
+</body>
+</html>
