@@ -264,6 +264,7 @@ button:hover, a.action:hover { background: #4a2026; }
   text-transform: uppercase;
   margin: 0 0 1rem .16em;
 }
+.welcome > .credit { font-size: .75rem; margin-bottom: 0; }
 .open-showtime { color: #f4e1c5; letter-spacing: .025em; }
 .welcome .button-primary { min-width: min(13rem, 100%); }
 .fact {
@@ -285,7 +286,7 @@ button:hover, a.action:hover { background: #4a2026; }
   padding-top: .65rem;
 }
 .media-banner {
-  width: min(100%, 1250px, max(530px, calc((100dvh - 242px) * 16 / 9)));
+  width: min(100%, 1250px, max(530px, calc((100dvh - 302px) * 16 / 9)));
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -303,7 +304,7 @@ button:hover, a.action:hover { background: #4a2026; }
   font-size: clamp(.87rem, 1.5vw, 1.05rem);
 }
 .media-frame {
-  width: min(100%, 1250px, max(530px, calc((100dvh - 242px) * 16 / 9)));
+  width: min(100%, 1250px, max(530px, calc((100dvh - 302px) * 16 / 9)));
   background: #0a0507;
   border: 2px solid #ad7745;
   box-shadow: 0 0 0 1px #1c090e, 0 0 0 4px #503126, 0 12px 30px #060305;
@@ -319,7 +320,7 @@ button:hover, a.action:hover { background: #4a2026; }
   width: min(100%, 1250px);
   text-align: center;
   color: var(--soft);
-  margin: .55rem 0 0;
+  margin: .3rem 0 0;
 }
 #rail {
   background: #141013;
@@ -718,7 +719,7 @@ function mediaScene(scene) {
   let showingStill = !canEmbed;
   let fallbackIndex = -1;
   let currentId = scene.id;
-  const source = externalLink("YouTube source ↗", webVideo(scene), "action");
+  const source = externalLink("YouTube source", webVideo(scene), "action");
   const toggle = button(showingStill ? "Load player" : "Show still", () => {
     if (showingStill) mountPlayer(false);
     else showStill();
@@ -753,11 +754,20 @@ function mediaScene(scene) {
     frame.replaceChildren(iframe);
     loadYoutubeApi().then(api => {
       if (!api || !iframe.isConnected) return;
+      let bufferTimeout;
       activePlayer = new api.Player(iframe, {
         events: {
           onStateChange: event => {
             if (!iframe.isConnected) return;
-            if (event.data === api.PlayerState.PLAYING) {
+            window.clearTimeout(bufferTimeout);
+            if (event.data === api.PlayerState.BUFFERING) {
+              bufferTimeout = window.setTimeout(() => {
+                if (!iframe.isConnected) return;
+                status.textContent = "YouTube is still buffering. Reload the player or show the still to continue.";
+                status.hidden = false;
+              }, 12000);
+            } else if (event.data === api.PlayerState.PLAYING) {
+              status.hidden = true;
               frame.dataset.playback = "playing";
             } else if (event.data === api.PlayerState.ENDED) {
               frame.dataset.playback = "ended";
@@ -765,6 +775,7 @@ function mediaScene(scene) {
           },
           onError: event => {
             if (!iframe.isConnected) return;
+            window.clearTimeout(bufferTimeout);
             if (scene.alternates?.[fallbackIndex + 1]) {
               currentId = scene.alternates[++fallbackIndex];
               source.href = webVideo({ ...scene, id: currentId });
@@ -786,6 +797,7 @@ function mediaScene(scene) {
     controls.append(hosted);
   }
   controls.append(toggle, source);
+  if (canEmbed) controls.append(button("Reload player", () => mountPlayer(false)));
   section.append(banner, frame, controls, status);
   return section;
 }
