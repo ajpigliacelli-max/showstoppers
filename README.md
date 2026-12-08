@@ -77,3 +77,11 @@ https://ajpigliacelli-max.github.io/showstoppers/bmovies.html
 
 A 45-minute click-through double feature with prerecorded history, in-page archival
 clips, illustrated reveals, a Golden Raspberry Awards segment, and an audience vote.
+
+### The City Kept the Light On — A.J.'s original song (Write a Song with A.I., Week 2)
+https://ajpigliacelli-max.github.io/showstoppers/citylight.html
+
+A ten-minute opening module: the song's lines drop into a phone "Notes" screen one
+at a time, then the lyric video plays in the page (full 2:42 or a 35-second chorus
+excerpt that fades out on its own), then the room lights up the lines that stayed with
+them and flips the four decisions every song makes. Host notes hide by default (press N).

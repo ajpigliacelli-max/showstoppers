@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The City Kept the Light On — an original song by A.J.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,500;1,9..144,700&family=Outfit:wght@400;600;800;900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#070605; --ink2:#14100c; --ink3:#1f1812;
+  --ember:#FF7A1A; --ember2:#FFB25B; --glow:#FFD9A0; --cream:#FFF6EA; --dim:#8c7a66;
+  --disp:'Fraunces',Georgia,serif; --body:'Outfit',system-ui,sans-serif; --hand:'Caveat',cursive;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--ink);color:var(--cream);font-family:var(--body);overflow:hidden;-webkit-font-smoothing:antialiased}
+canvas#embers{position:fixed;inset:0;z-index:0;pointer-events:none}
+.bg{position:fixed;inset:0;z-index:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1.2s}
+.bg.on{opacity:.32}
+.bg::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 90% 80% at 50% 45%,transparent 0%,rgba(7,6,5,.75) 70%,var(--ink) 100%)}
+
+/* slides */
+.deck{position:fixed;inset:0;z-index:1}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:5vh 6vw 13vh;opacity:0;pointer-events:none;transform:translateY(14px);transition:opacity .7s,transform .7s}
+.slide.on{opacity:1;pointer-events:auto;transform:none}
+.kicker{font-weight:800;letter-spacing:.28em;text-transform:uppercase;font-size:clamp(.8rem,1.3vw,1.05rem);color:var(--ember2);margin-bottom:2.2vh;text-align:center}
+h1{font-family:var(--disp);font-weight:800;font-size:clamp(2.6rem,7.4vw,7rem);line-height:.98;text-align:center;letter-spacing:-.01em}
+h1 em{font-style:italic;font-weight:700;color:var(--ember);text-shadow:0 0 40px rgba(255,122,26,.45)}
+h2{font-family:var(--disp);font-weight:800;font-size:clamp(2rem,4.6vw,4.3rem);line-height:1.04;text-align:center}
+h2 em{font-style:italic;color:var(--ember)}
+.byline{margin-top:3vh;font-family:var(--disp);font-style:italic;font-size:clamp(1.2rem,2.2vw,2rem);color:var(--glow)}
+.series{margin-top:5vh;font-weight:600;letter-spacing:.2em;text-transform:uppercase;font-size:clamp(.7rem,1vw,.9rem);color:var(--dim)}
+.window{width:clamp(70px,7vw,110px);height:clamp(90px,9vw,140px);border:3px solid var(--ember2);border-radius:6px;margin-bottom:4vh;
+  display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:4px;padding:4px;box-shadow:0 0 50px rgba(255,122,26,.55),inset 0 0 30px rgba(255,178,91,.25)}
+.window i{background:linear-gradient(180deg,#FFD9A0,#FF7A1A);border-radius:2px;animation:flick 4s infinite}
+.window i:nth-child(2){animation-delay:1.3s}.window i:nth-child(3){animation-delay:2.1s}.window i:nth-child(4){animation-delay:.6s}
+@keyframes flick{0%,100%{opacity:1}48%{opacity:.82}50%{opacity:.55}52%{opacity:.9}}
+
+/* notes app */
+.phone{position:relative;width:min(92vw,1150px);height:min(62vh,640px);background:#FBF8F1;color:#1d1b18;border-radius:26px;
+  box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 10px #1a1714,0 0 0 11px #3a332c;overflow:hidden;cursor:pointer;margin-top:3vh}
+.phone .bar{display:flex;justify-content:space-between;align-items:center;padding:16px 26px 10px;color:#D98A1E;font-weight:600;font-size:clamp(.9rem,1.3vw,1.15rem);border-bottom:1px solid #e9e2d4}
+.phone .bar b{color:#1d1b18;font-weight:800}
+.phone .meta{padding:10px 26px 0;color:#9b9489;font-size:clamp(.75rem,1vw,.9rem)}
+.frag{position:absolute;font-family:var(--hand);font-weight:700;font-size:clamp(1.5rem,2.6vw,2.6rem);line-height:1.05;color:#26231f;
+  opacity:0;transform:scale(.6) rotate(var(--r));transition:opacity .45s,transform .55s cubic-bezier(.2,1.5,.4,1);max-width:36%}
+.frag.on{opacity:1;transform:scale(1) rotate(var(--r))}
+.frag.hot{color:#C2560A}
+.taphint{position:absolute;right:22px;bottom:16px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:.72rem;color:#b9ab97}
+
+/* listen for */
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:2.4vw;margin-top:6vh;width:min(92vw,1200px)}
+.lcard{background:linear-gradient(170deg,var(--ink3),var(--ink2));border:1.5px solid rgba(255,178,91,.25);border-radius:22px;padding:4.5vh 2vw;text-align:center;cursor:pointer;transition:.35s}
+.lcard .ico{font-size:clamp(2.6rem,5vw,4.6rem);line-height:1;margin-bottom:2vh;filter:grayscale(.2)}
+.lcard h3{font-family:var(--disp);font-weight:800;font-size:clamp(1.6rem,3vw,2.8rem)}
+.lcard p{margin-top:1.2vh;color:var(--dim);font-size:clamp(.95rem,1.5vw,1.3rem)}
+.lcard.on{border-color:var(--ember);box-shadow:0 0 60px rgba(255,122,26,.35);transform:translateY(-6px)}
+.lcard.on p{color:var(--glow)}
+
+/* player */
+.player{width:min(94vw,calc(64vh * 16 / 9));aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;
+  box-shadow:0 0 0 1px rgba(255,178,91,.25),0 30px 90px rgba(0,0,0,.7),0 0 120px rgba(255,122,26,.18);position:relative}
+.player video{width:100%;height:100%;display:block;background:#000}
+.pctl{display:flex;gap:14px;margin-top:3vh;flex-wrap:wrap;justify-content:center}
+.btn{border:0;cursor:pointer;font-family:var(--body);font-weight:900;letter-spacing:.06em;text-transform:uppercase;
+  font-size:clamp(.85rem,1.25vw,1.1rem);padding:14px 26px;border-radius:40px;background:var(--ink3);color:var(--cream);
+  border:1.5px solid rgba(255,178,91,.35);transition:.2s}
+.btn:hover{border-color:var(--ember2)}
+.btn.hot{background:var(--ember);color:#1a0d02;border-color:var(--ember);box-shadow:0 0 30px rgba(255,122,26,.5)}
+.btn small{font-weight:600;opacity:.75;margin-left:6px;letter-spacing:.02em}
+.prog{width:min(94vw,calc(64vh * 16 / 9));height:6px;background:var(--ink3);border-radius:6px;margin-top:14px;overflow:hidden;cursor:pointer}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ember),var(--glow))}
+
+/* lyric wall */
+.wall{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4vw;margin-top:4vh;width:min(94vw,1400px)}
+.line{font-family:var(--disp);font-style:italic;font-weight:500;font-size:clamp(1.05rem,1.85vw,1.75rem);line-height:1.18;
+  padding:2.2vh 1.4vw;border-radius:16px;background:rgba(31,24,18,.82);border:1.5px solid rgba(255,178,91,.16);cursor:pointer;transition:.3s;color:#d9cbb8;text-align:center;display:flex;align-items:center;justify-content:center}
+.line.on{background:linear-gradient(160deg,#FF8A2E,#E05F00);color:#1a0d02;border-color:var(--glow);box-shadow:0 0 50px rgba(255,122,26,.55);transform:scale(1.03)}
+.chips{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:3.2vh;align-items:center}
+.chips span.lab{font-weight:800;letter-spacing:.2em;text-transform:uppercase;font-size:.8rem;color:var(--dim);margin-right:6px}
+.chip{cursor:pointer;padding:10px 22px;border-radius:30px;border:1.5px solid rgba(255,178,91,.3);font-weight:800;font-size:clamp(.9rem,1.4vw,1.2rem);background:rgba(20,16,12,.8);transition:.25s}
+.chip.on{background:var(--ember);color:#1a0d02;border-color:var(--ember);box-shadow:0 0 26px rgba(255,122,26,.5)}
+
+/* four decisions */
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:1.6vw;margin-top:5vh;width:min(95vw,1500px)}
+.flip{perspective:1400px;height:min(44vh,430px);cursor:pointer}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .8s cubic-bezier(.3,1.3,.5,1);transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3vh 1.6vw;text-align:center}
+.front{background:linear-gradient(170deg,var(--ink3),var(--ink2));border:1.5px solid rgba(255,178,91,.3)}
+.front .n{font-family:var(--disp);font-weight:800;font-size:clamp(3rem,6vw,5.6rem);color:var(--ember);line-height:1}
+.front h3{font-family:var(--disp);font-weight:800;font-size:clamp(1.7rem,2.8vw,2.7rem);margin-top:1vh}
+.front p{color:var(--dim);margin-top:1vh;font-size:clamp(.9rem,1.3vw,1.15rem)}
+.back{transform:rotateY(180deg);background:linear-gradient(160deg,#FF8A2E,#C94F00);color:#1a0d02}
+.back .k{font-weight:900;letter-spacing:.22em;text-transform:uppercase;font-size:.8rem;opacity:.75;margin-bottom:1.6vh}
+.back .a{font-family:var(--disp);font-weight:800;font-size:clamp(1.3rem,2.2vw,2.1rem);line-height:1.12}
+.back .a em{font-style:italic}
+.back .s{margin-top:1.4vh;font-size:clamp(.85rem,1.2vw,1.05rem);font-weight:600;opacity:.85}
+.gchips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:1.4vh}
+.gchips b{padding:6px 12px;border-radius:20px;background:rgba(26,13,2,.16);font-size:clamp(.75rem,1.05vw,.95rem);cursor:pointer}
+.gchips b.on{background:#1a0d02;color:var(--glow)}
+
+/* your turn */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:2.2vw;margin-top:6vh;width:min(92vw,1250px)}
+.step{border-top:3px solid var(--ember);padding-top:2.4vh}
+.step .n{font-family:var(--disp);font-style:italic;font-weight:700;color:var(--ember);font-size:clamp(1.4rem,2.3vw,2.2rem)}
+.step h3{font-family:var(--disp);font-weight:800;font-size:clamp(1.6rem,2.8vw,2.7rem);line-height:1.05;margin-top:.6vh}
+.step p{color:#cdbca6;margin-top:1.2vh;font-size:clamp(1rem,1.5vw,1.3rem)}
+.close{margin-top:6vh;font-family:var(--disp);font-style:italic;font-size:clamp(1.3rem,2.4vw,2.2rem);color:var(--glow);text-align:center}
+
+/* nav */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;justify-content:center;gap:16px;padding:2.2vh 0 2.6vh;
+  background:linear-gradient(0deg,rgba(7,6,5,.95),transparent)}
+nav button.arr{width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(255,178,91,.35);background:var(--ink2);color:var(--cream);font-size:1.2rem;cursor:pointer}
+nav button.arr:hover{border-color:var(--ember)}
+.dots{display:flex;gap:9px}
+.dots i{width:30px;height:5px;border-radius:4px;background:#3a3027;cursor:pointer;transition:.3s}
+.dots i.on{background:var(--ember);box-shadow:0 0 12px var(--ember)}
+.tools{position:fixed;top:14px;right:16px;z-index:6;display:flex;gap:8px;opacity:.35;transition:.3s}
+.tools:hover{opacity:1}
+.tools button{border:0;cursor:pointer;font-family:var(--body);font-weight:900;font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;padding:8px 14px;border-radius:30px;background:var(--ink2);color:var(--dim)}
+.tools button.on{background:var(--ember);color:#1a0d02}
+
+/* host notes */
+.notes{position:fixed;left:16px;bottom:11vh;z-index:7;width:min(440px,40vw);max-height:60vh;overflow:auto;background:#FFF6EA;color:#1b140d;
+  border-radius:14px;padding:16px 18px;font-size:.92rem;line-height:1.45;box-shadow:0 20px 50px rgba(0,0,0,.6);display:none}
+body.host .notes{display:block}
+.notes h4{font-weight:900;letter-spacing:.16em;text-transform:uppercase;font-size:.68rem;color:#C2560A;margin-bottom:6px}
+.notes .say{font-family:var(--disp);font-style:italic;margin:6px 0 8px;font-size:1rem}
+.notes .do{font-size:.85rem;border-top:1px solid #e6d6c0;padding-top:7px}
+.notes .t{float:right;font-weight:800;font-size:.75rem;color:#8c7a66}
+</style>
+</head>
+<body>
+<canvas id="embers"></canvas>
+<div class="bg" id="bg"></div>
+
+<div class="tools">
+  <button id="hostBtn" title="Host notes (N)">Host notes</button>
+  <button id="fsBtn" title="Full screen (F)">Full screen</button>
+</div>
+
+<main class="deck" id="deck">
+
+<!-- 0 TITLE -->
+<section class="slide" data-bg="citylight-assets/still-end.jpg">
+  <div class="window"><i></i><i></i><i></i><i></i></div>
+  <div class="kicker">An original song</div>
+  <h1>The City Kept<br>the <em>Light</em> On</h1>
+  <div class="byline">written by A.J.</div>
+  <div class="series">A.I. on the Big Screen &nbsp;·&nbsp; Write a Song with A.I.</div>
+</section>
+
+<!-- 1 NOTES -->
+<section class="slide">
+  <div class="kicker">Where it started</div>
+  <h2>It began as <em>scattered notes</em></h2>
+  <div class="phone" id="phone">
+    <div class="bar"><span>‹ Folders</span><b>Notes</b><span>Done</span></div>
+    <div class="meta">iCloud · Notes</div>
+    <div class="frag" style="--r:-4deg;left:5%;top:24%">a crowded room<br>isn't proof I was loved</div>
+    <div class="frag" style="--r:3deg;left:40%;top:20%">wore jokes around<br>my shoulders</div>
+    <div class="frag" style="--r:-2deg;left:71%;top:26%">dog-shaped silence<br>in the hall</div>
+    <div class="frag" style="--r:2deg;left:7%;top:57%">chosen sisters,<br>popcorn bowls</div>
+    <div class="frag" style="--r:-3deg;left:37%;top:55%">every borrowed window /<br>a little borrowed star</div>
+    <div class="frag hot" style="--r:1deg;left:68%;top:60%">the city kept<br>the light on</div>
+    <div class="frag hot" style="--r:-6deg;left:30%;top:80%">…and I came home to me</div>
+    <div class="taphint" id="taphint">tap for the next note</div>
+  </div>
+</section>
+
+<!-- 2 LISTEN FOR -->
+<section class="slide" data-bg="citylight-assets/still-open.jpg">
+  <div class="kicker">While you listen</div>
+  <h2>Listen for <em>one</em> thing that stays with you</h2>
+  <div class="three">
+    <div class="lcard"><div class="ico">❝</div><h3>One line</h3><p>words you could say back</p></div>
+    <div class="lcard"><div class="ico">♡</div><h3>One feeling</h3><p>how it left you</p></div>
+    <div class="lcard"><div class="ico">♪</div><h3>One sound</h3><p>an instrument, a voice, a beat</p></div>
+  </div>
+</section>
+
+<!-- 3 PLAYER -->
+<section class="slide" id="playSlide">
+  <div class="player"><video id="vid" preload="auto" playsinline poster="citylight-assets/still-end.jpg">
+    <source src="citylight-assets/the-city-kept-the-light-on.mp4" type="video/mp4"></video></div>
+  <div class="prog" id="prog"><i id="progbar"></i></div>
+  <div class="pctl">
+    <button class="btn hot" id="playFull">▶ Full song <small>2:42</small></button>
+    <button class="btn" id="playEx">▶ Chorus excerpt <small>0:35</small></button>
+    <button class="btn" id="pauseBtn">❚❚ Pause</button>
+    <button class="btn" id="bigBtn">⛶ Video full screen</button>
+  </div>
+</section>
+
+<!-- 4 WHAT STAYED -->
+<section class="slide" data-bg="citylight-assets/still-arch.jpg">
+  <div class="kicker">Tap what the room remembers</div>
+  <h2>What <em>stayed</em> with you?</h2>
+  <div class="wall" id="wall">
+    <div class="line">“Mistook a crowded room for evidence that I was loved.”</div>
+    <div class="line">“I wore jokes around my shoulders.”</div>
+    <div class="line">“I thought shame could keep me safe.”</div>
+    <div class="line">“Dog-shaped silence in the hall.”</div>
+    <div class="line">“Chosen sisters, popcorn bowls.”</div>
+    <div class="line">“She was building up a home.”</div>
+    <div class="line">“Every borrowed window held a little borrowed star.”</div>
+    <div class="line">“Everybody leaving left a little room.”</div>
+    <div class="line">“The city kept the light on long after I went dark.”</div>
+  </div>
+  <div class="chips" id="feel"><span class="lab">or a feeling</span>
+    <span class="chip">Lonely</span><span class="chip">Warm</span><span class="chip">Bittersweet</span><span class="chip">Hopeful</span><span class="chip">Proud</span><span class="chip">At home</span></div>
+</section>
+
+<!-- 5 FOUR DECISIONS -->
+<section class="slide">
+  <div class="kicker">From a note to a song</div>
+  <h2>Every song makes <em>four</em> decisions</h2>
+  <div class="four">
+    <div class="flip"><div class="in">
+      <div class="face front"><div class="n">1</div><h3>Theme</h3><p>What is it about?</p></div>
+      <div class="face back"><div class="k">This song</div><div class="a">Finding home — in New York, and in <em>yourself</em></div><div class="s">A story built from small moments</div></div>
+    </div></div>
+    <div class="flip"><div class="in">
+      <div class="face front"><div class="n">2</div><h3>Genre</h3><p>How should it sound?</p></div>
+      <div class="face back"><div class="k">You decide</div><div class="a">What did it sound like to you?</div>
+        <div class="gchips"><b>Ballad</b><b>Folk</b><b>Pop</b><b>Soul</b><b>Broadway</b><b>Lullaby</b></div></div>
+    </div></div>
+    <div class="flip"><div class="in">
+      <div class="face front"><div class="n">3</div><h3>Mood</h3><p>How should it feel?</p></div>
+      <div class="face back"><div class="k">This song</div><div class="a">Lonely at first… then <em>hopeful</em></div><div class="s">A mood can change by the last line</div></div>
+    </div></div>
+    <div class="flip"><div class="in">
+      <div class="face front"><div class="n">4</div><h3>Hook</h3><p>The line you remember</p></div>
+      <div class="face back"><div class="k">This song</div><div class="a">“The city kept the <em>light</em> on.”</div><div class="s">Short. Easy to say. Comes back again and again.</div></div>
+    </div></div>
+  </div>
+</section>
+
+<!-- 6 YOUR TURN -->
+<section class="slide" data-bg="citylight-assets/still-end.jpg">
+  <div class="kicker">Now it’s your turn</div>
+  <h2>Your trio writes <em>the next one</em></h2>
+  <div class="steps">
+    <div class="step"><div class="n">one</div><h3>Draw a genre</h3><p>How your song will sound.</p></div>
+    <div class="step"><div class="n">two</div><h3>Draw a theme</h3><p>What your song is about.</p></div>
+    <div class="step"><div class="n">three</div><h3>Give us one line</h3><p>The hook the room will remember.</p></div>
+  </div>
+  <div class="close">Every song starts as a note somebody didn’t throw away.</div>
+</section>
+
+</main>
+
+<nav><button class="arr" id="prev" aria-label="Back">‹</button><div class="dots" id="dots"></div><button class="arr" id="next" aria-label="Next">›</button></nav>
+
+<aside class="notes" id="notes"></aside>
+
+<script>
+const NOTES=[
+ {t:'00:00',say:'“I want to play you something that started in the least glamorous recording studio in the world: the Notes app on my iPhone.”',do:'Let the title sit while people settle. Click › when the room is ready.'},
+ {t:'00:30',say:'“These are some of the lines that started in my phone. Scattered. None of them were a song yet.”',do:'Tap the phone (or press Space) to drop in one note at a time. Read each aloud, slowly. The last two glow orange: those became the hook and the ending.'},
+ {t:'01:30',say:'“Listen for one line, one feeling, or one sound that stays with you. You don’t have to remember the whole song — just one thing.”',do:'Tap each card as you say it so it lights up. Then click › to the player.'},
+ {t:'02:00',say:'“Here it is.”',do:'Full song is 2:42. Short on time? Use the 35-second chorus excerpt (it stops on its own after “And I came home to me”). “Video full screen” hides everything but the video; press Esc to come back. Keyboard: P = play/pause.'},
+ {t:'05:00',say:'“What stayed with you? A line? A feeling? Even a sound?”',do:'Tap any line a resident names so it lights up — tap again to turn it off. If someone remembers a feeling instead, tap a feeling chip. Take two or three reactions.'},
+ {t:'07:00',say:'“Every song — mine, yours, Sinatra’s — makes four decisions: what it’s about, how it sounds, how it feels, and the one line you remember.”',do:'Flip each card by tapping it. On Genre, ask the room what it sounded like and tap their answers. Hook is the bridge to the contest: that’s the one line each trio will give you.'},
+ {t:'09:00',say:'“Now it’s your turn. Your trio draws a genre, draws a theme, and gives me one line. That’s it — I’ll handle the rest.”',do:'Hand out song briefs and pass the genre and theme bowls. Switch to the Week 2 module for the Trio draw.'}
+];
+const slides=[...document.querySelectorAll('.slide')], dots=document.getElementById('dots'), bg=document.getElementById('bg'), notesEl=document.getElementById('notes');
+let cur=0;
+slides.forEach((s,i)=>{const d=document.createElement('i');d.onclick=()=>go(i);dots.appendChild(d)});
+function go(i){
+  i=Math.max(0,Math.min(slides.length-1,i));
+  if(slides[cur].id==='playSlide'&&i!==cur){vid.pause()}
+  slides[cur].classList.remove('on');cur=i;slides[cur].classList.add('on');
+  [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===cur));
+  const b=slides[cur].dataset.bg; if(b){bg.style.backgroundImage=`url(${b})`;bg.classList.add('on')}else bg.classList.remove('on');
+  const n=NOTES[cur];notesEl.innerHTML=`<span class="t">${n.t}</span><h4>Host notes · ${cur+1} of ${slides.length}</h4><div class="say">${n.say}</div><div class="do">${n.do}</div>`;
+  try{history.replaceState(null,'','#'+(cur+1))}catch(e){}
+}
+document.getElementById('prev').onclick=()=>go(cur-1);
+document.getElementById('next').onclick=()=>go(cur+1);
+
+/* notes app */
+const frags=[...document.querySelectorAll('.frag')];let fi=0;
+function nextFrag(){ if(fi<frags.length){frags[fi++].classList.add('on'); if(fi===frags.length)document.getElementById('taphint').textContent='';return true} return false }
+document.getElementById('phone').onclick=nextFrag;
+
+/* toggles */
+document.querySelectorAll('.lcard,.line,.chip,.flip').forEach(el=>el.addEventListener('click',()=>el.classList.toggle('on')));
+document.querySelectorAll('.gchips b').forEach(el=>el.addEventListener('click',e=>{e.stopPropagation();el.classList.toggle('on')}));
+
+/* video */
+const vid=document.getElementById('vid'),bar=document.getElementById('progbar');
+const EX=[117,152.8]; let stopAt=null;
+function fadeVol(to,ms){const from=vid.volume,t0=performance.now();return new Promise(r=>{(function s(t){const k=Math.min(1,(t-t0)/ms);vid.volume=from+(to-from)*k;k<1?requestAnimationFrame(s):r()})(t0)})}
+document.getElementById('playFull').onclick=()=>{stopAt=null;vid.currentTime=0;vid.volume=1;vid.play()};
+document.getElementById('playEx').onclick=()=>{stopAt=EX[1];vid.currentTime=EX[0];vid.volume=0;vid.play();fadeVol(1,900)};
+document.getElementById('pauseBtn').onclick=()=>vid.paused?vid.play():vid.pause();
+document.getElementById('bigBtn').onclick=()=>{(vid.requestFullscreen||vid.webkitRequestFullscreen).call(vid)};
+vid.addEventListener('play',()=>document.getElementById('pauseBtn').textContent='❚❚ Pause');
+vid.addEventListener('pause',()=>document.getElementById('pauseBtn').textContent='▶ Resume');
+let fading=false;
+vid.addEventListener('timeupdate',()=>{
+  bar.style.width=(vid.currentTime/(vid.duration||162)*100)+'%';
+  if(stopAt&&vid.currentTime>=stopAt-1.2&&!fading){fading=true;fadeVol(0,1100).then(()=>{vid.pause();vid.volume=1;stopAt=null;fading=false})}
+});
+document.getElementById('prog').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();stopAt=null;vid.currentTime=(e.clientX-r.left)/r.width*(vid.duration||162)};
+
+/* host + fullscreen */
+const hostBtn=document.getElementById('hostBtn');
+function toggleHost(){document.body.classList.toggle('host');hostBtn.classList.toggle('on')}
+hostBtn.onclick=toggleHost;
+document.getElementById('fsBtn').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()};
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'){go(cur+1)}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){go(cur-1)}
+  else if(e.key===' '){e.preventDefault(); if(cur===1&&nextFrag())return; if(cur===3){vid.paused?vid.play():vid.pause();return} go(cur+1)}
+  else if(e.key==='n'||e.key==='N')toggleHost();
+  else if(e.key==='f'||e.key==='F')document.getElementById('fsBtn').click();
+  else if(e.key==='p'||e.key==='P'){vid.paused?vid.play():vid.pause()}
+});
+
+/* embers */
+const cv=document.getElementById('embers'),cx=cv.getContext('2d');let W,H,P=[];
+function rs(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio}
+addEventListener('resize',rs);rs();
+for(let i=0;i<110;i++)P.push({x:Math.random(),y:Math.random(),r:Math.random()*2.6+.6,v:Math.random()*.00045+.00012,d:Math.random()*Math.PI*2,a:Math.random()*.6+.25});
+(function tick(){cx.clearRect(0,0,W,H);
+  if(cur!==3){for(const p of P){p.y-=p.v;p.d+=.01;p.x+=Math.sin(p.d)*.00025;if(p.y<-.02){p.y=1.02;p.x=Math.random()}
+    const x=p.x*W,y=p.y*H,r=p.r*devicePixelRatio,g=cx.createRadialGradient(x,y,0,x,y,r*4);
+    g.addColorStop(0,`rgba(255,190,110,${p.a})`);g.addColorStop(.35,`rgba(255,122,26,${p.a*.5})`);g.addColorStop(1,'rgba(255,122,26,0)');
+    cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r*4,0,7);cx.fill()}}
+  requestAnimationFrame(tick)})();
+
+go(Math.max(0,(parseInt(location.hash.slice(1))||1)-1));
+</script>
+</body>
+</html>
