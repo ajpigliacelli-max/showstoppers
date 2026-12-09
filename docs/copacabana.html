@@ -286,7 +286,7 @@ button:hover, a.action:hover { background: #4a2026; }
   padding-top: .65rem;
 }
 .media-banner {
-  width: min(100%, 1250px, max(530px, calc((100dvh - 302px) * 16 / 9)));
+  width: min(100%, 1250px, max(530px, calc((100dvh - 334px) * 16 / 9)));
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -303,8 +303,15 @@ button:hover, a.action:hover { background: #4a2026; }
   margin: 0;
   font-size: clamp(.87rem, 1.5vw, 1.05rem);
 }
+.media-meta { text-align: right; }
+.media-banner .clip-timing {
+  color: var(--gold);
+  font-size: clamp(.83rem, 1.3vw, 1rem);
+  font-weight: 800;
+  margin-top: .2rem;
+}
 .media-frame {
-  width: min(100%, 1250px, max(530px, calc((100dvh - 302px) * 16 / 9)));
+  width: min(100%, 1250px, max(530px, calc((100dvh - 334px) * 16 / 9)));
   background: #0a0507;
   border: 2px solid #ad7745;
   box-shadow: 0 0 0 1px #1c090e, 0 0 0 4px #503126, 0 12px 30px #060305;
@@ -338,6 +345,7 @@ button:hover, a.action:hover { background: #4a2026; }
   .scene::after { background: linear-gradient(90deg, #160c11ef 0, #160c119c 100%); }
   .welcome h1 { font-size: clamp(2.7rem, 14vw, 6rem); }
   .media-frame { min-height: unset; }
+  .media-meta { text-align: left; }
 }
 @media print {
   #elevenlabs-guide, .narration-controls { display: none !important; }
@@ -380,7 +388,7 @@ button:hover, a.action:hover { background: #4a2026; }
     <div id="guide-intro">
       <p><strong>45 minutes</strong> · 31:47 clips and listening · 4:34 narration cues · 8:39 table play</p>
       <p>Use the arrow keys or Back and Next to move between cues. F toggles full screen. At each narration cue, press Play on the audio player. For games, take a show of hands, select the room’s choice, then reveal. Nobody needs a device.</p>
-      <p>Play each clip from the player inside the presentation. The planned stopping point is built into the player. The YouTube source link and a still with the main takeaway are available under each clip. The show needs internet for playback.</p>
+      <p>Play clips inside the presentation to use their show cutoffs. The time above each player is the planned excerpt. YouTube’s own controls can still show the full upload length. If you open a source link, stop it manually at the clip’s cutoff. The show needs internet for playback.</p>
       <div id="current-cue" class="guide-cue current-guide" hidden></div>
     </div>
     <details class="runsheet" open>
@@ -464,8 +472,8 @@ const scenes = [
   {
     act: 2, kind: "media", seconds: 229, title: "Dean Martin & Jerry Lewis",
     artist: "The Colgate Comedy Hour", label: "1950s television excerpt",
-    id: "kH3PavnXzno", art: "nightclub",
-    note: "Play up to 3:49. The team’s 1948 New York debut and 1956 farewell happened at the Copa. This television excerpt gives the audience a taste of the act.",
+    id: "kH3PavnXzno", art: "nightclub", sourceSeconds: 833,
+    note: "Play the first 3:49 in the module. The full YouTube upload runs 13:53. If you use the source link, stop it manually at 3:49. The team’s 1948 New York debut and 1956 farewell happened at the Copa.",
     backup: "The Copa booked Martin and Lewis for their New York debut in 1948. Their final performance as a team was back at the Copa in 1956."
   },
   {
@@ -598,6 +606,7 @@ const answers = new Map();
 let index = -1;
 let previousGuideState;
 let activePlayer;
+let clipClock;
 let youtubeApi;
 
 function element(tag, className, text) {
@@ -699,6 +708,10 @@ function loadYoutubeApi() {
   return youtubeApi;
 }
 function stopClip() {
+  if (clipClock !== undefined) {
+    window.clearInterval(clipClock);
+    clipClock = undefined;
+  }
   if (activePlayer) {
     activePlayer.destroy();
     activePlayer = null;
@@ -712,7 +725,13 @@ function mediaScene(scene) {
   const status = element("p", "media-status");
   status.hidden = true;
   status.setAttribute("role", "status");
-  banner.append(heading(scene.title), element("p", "", scene.artist + " · " + scene.label));
+  const meta = element("div", "media-meta");
+  const start = scene.start ?? 0;
+  const end = start + scene.seconds;
+  const timing = time(scene.seconds) + " in this show" +
+    (scene.sourceSeconds ? " · " + time(scene.sourceSeconds) + " on YouTube" : "");
+  meta.append(element("p", "", scene.artist + " · " + scene.label), element("p", "clip-timing", timing));
+  banner.append(heading(scene.title), meta);
 
   const cover = illustratedScene(scene.art);
   const details = element("div");
@@ -725,7 +744,8 @@ function mediaScene(scene) {
   let showingStill = !canEmbed;
   let fallbackIndex = -1;
   let currentId = scene.id;
-  const source = externalLink("YouTube source", webVideo(scene), "action");
+  const source = externalLink("Full YouTube source", webVideo(scene), "action");
+  source.title = "Plays the original upload. Stop at " + time(end) + " to follow the show.";
   const toggle = button(showingStill ? "Load player" : "Show still", () => {
     if (showingStill) mountPlayer(false);
     else showStill();
@@ -738,17 +758,21 @@ function mediaScene(scene) {
     toggle.textContent = "Return to player";
     status.hidden = true;
   }
+  function showEnd() {
+    frame.dataset.playback = "ended";
+    status.textContent = "Excerpt complete. Choose Next, or reload the player to replay.";
+    status.hidden = false;
+  }
   function mountPlayer(autoplay) {
     stopClip();
     delete frame.dataset.playback;
     showingStill = false;
     toggle.textContent = "Show still";
     status.hidden = true;
-    const start = scene.start ?? 0;
     const url = new URL("https://www.youtube.com/embed/" + currentId);
     const options = {
       autoplay: Number(autoplay), rel: 0, playsinline: 1, cc_load_policy: 1,
-      start, end: start + scene.seconds, enablejsapi: 1, origin: location.origin
+      start, end, enablejsapi: 1, origin: location.origin
     };
     for (const [key, value] of Object.entries(options)) url.searchParams.set(key, value);
     const iframe = element("iframe");
@@ -763,6 +787,18 @@ function mediaScene(scene) {
       let bufferTimeout;
       activePlayer = new api.Player(iframe, {
         events: {
+          onReady: ({ target }) => {
+            if (!iframe.isConnected) return;
+            // YouTube’s controls display the full upload and allow seeking.
+            // Check the actual source playhead so the show keeps its cutoff.
+            clipClock = window.setInterval(() => {
+              if (!iframe.isConnected || target.getPlayerState() !== api.PlayerState.PLAYING) return;
+              if (target.getCurrentTime() >= end) {
+                target.pauseVideo();
+                showEnd();
+              }
+            }, 200);
+          },
           onStateChange: event => {
             if (!iframe.isConnected) return;
             window.clearTimeout(bufferTimeout);
@@ -776,7 +812,7 @@ function mediaScene(scene) {
               status.hidden = true;
               frame.dataset.playback = "playing";
             } else if (event.data === api.PlayerState.ENDED) {
-              frame.dataset.playback = "ended";
+              showEnd();
             }
           },
           onError: event => {
