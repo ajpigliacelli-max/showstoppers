@@ -96,7 +96,7 @@ h1 .b{display:block;font-size:clamp(54px,8.2vw,132px);letter-spacing:.02em;
 
 .screen{position:relative;z-index:3;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:#000;
   box-shadow:inset 0 0 0 2px rgba(0,0,0,.9),0 0 0 1px rgba(244,220,150,.35)}
-.screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.screen iframe,.screen video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;object-fit:contain}
 
 /* curtain over the screen (opens on Play) */
 .curtain{position:absolute;inset:0;z-index:5;display:grid;place-items:center;cursor:pointer;overflow:hidden}
@@ -131,7 +131,7 @@ h1 .b{display:block;font-size:clamp(54px,8.2vw,132px);letter-spacing:.02em;
 .plaque{position:relative;z-index:3;margin:12px auto -4px;display:flex;justify-content:space-between;align-items:center;gap:12px;
   padding:0 4px;font-size:clamp(11px,.95vw,14px);letter-spacing:.22em;text-transform:uppercase;color:var(--gold2);font-weight:600}
 .plaque .dot{width:8px;height:8px;border-radius:50%;background:var(--emerald);box-shadow:0 0 8px var(--emerald)}
-.plaque>span{white-space:nowrap}.rescue{position:absolute;left:50%;bottom:-46px;transform:translateX(-50%);z-index:6;opacity:0;pointer-events:none;transition:opacity .8s;white-space:nowrap}.rescue.show{opacity:1;pointer-events:auto}.plaque .mid{display:flex;align-items:center;gap:10px}@media(max-width:1100px){.plaque{letter-spacing:.14em;font-size:11px}.plaque>span:first-child,.plaque>span:last-child{display:none}.plaque{justify-content:center}}
+.plaque>span{white-space:nowrap}.rescue{position:absolute;left:50%;bottom:-46px;transform:translateX(-50%);z-index:6;opacity:0;pointer-events:none;transition:opacity .8s;white-space:nowrap}.rescue.show{opacity:1;pointer-events:auto}.plaque .mid{display:flex;align-items:center;gap:10px}@media(max-width:1400px){.plaque{letter-spacing:.14em;font-size:11px}.plaque>span:first-child,.plaque>span:last-child{display:none}.plaque{justify-content:center}}
 
 /* ---------- FACT RIBBON ---------- */
 .facts{position:relative;z-index:4;margin-top:clamp(22px,3vh,34px);width:min(100%,1240px);
@@ -198,7 +198,7 @@ body.showtime main{justify-content:center}
           <div class="playwrap">
             <button class="play" id="play" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M5 3l16 9-16 9z"/></svg></button>
             <div class="lbl">Raise the Curtain</div>
-            <div class="sub">Tonight’s Feature · Press Play, then ▶ on the screen</div>
+            <div class="sub">Tonight’s Feature · Press Play</div>
           </div>
         </div>
       </div>
@@ -248,13 +248,11 @@ const ro=new ResizeObserver(placeBulbs);ro.observe(frame);
 const curtain=document.getElementById('curtain'),screen=document.getElementById('screen');let started=false;
 function start(){
   if(started)return;started=true;
-  const f=document.createElement('iframe');
-  f.src=`https://drive.google.com/file/d/${DRIVE_ID}/preview`;
-  f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';
-  f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';f.title='Carol Burnett';
+  const f=document.createElement('video');
+  f.src='carol-burnett.mp4';f.controls=true;f.playsInline=true;f.preload='auto';f.title='Carol Burnett';
+  f.play().catch(()=>{});
   screen.insertBefore(f,curtain);
   curtain.classList.add('open');setTimeout(()=>curtain.classList.add('gone'),2400);
-  setTimeout(()=>document.getElementById('rescue').classList.add('show'),5000);setTimeout(()=>document.getElementById('rescue').classList.remove('show'),20000);
 }
 curtain.addEventListener('click',start);
 document.getElementById('play').addEventListener('click',e=>{e.stopPropagation();start()});
